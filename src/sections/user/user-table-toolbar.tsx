@@ -44,14 +44,22 @@ export function UserTableToolbar({
 }: UserTableToolbarProps) {
   return (
     <Stack spacing={2} sx={{ p: 2.5 }}>
-      <Stack direction="row" spacing={2} alignItems="center">
-        {numSelected > 0 ? (
+      {numSelected > 0 ? (
+        <Stack direction="row" spacing={2} alignItems="center">
           <Typography component="div" variant="subtitle1" sx={{ flex: 1 }}>
             {numSelected} selected
           </Typography>
-        ) : (
+          {(onDeleteSelected || onBulkDelete) && (
+            <Tooltip title="Delete">
+              <IconButton onClick={onDeleteSelected || onBulkDelete}>
+                <Iconify icon="solar:trash-bin-trash-bold" />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Stack>
+      ) : (
+        <Stack direction="row" spacing={2} alignItems="center">
           <OutlinedInput
-            fullWidth
             value={filterName}
             onChange={onFilterName}
             placeholder="Search user..."
@@ -60,23 +68,11 @@ export function UserTableToolbar({
                 <Iconify width={20} icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
               </InputAdornment>
             }
-            sx={{ maxWidth: 320 }}
+            sx={{ flex: 1, maxWidth: 320 }}
           />
-        )}
 
-        {numSelected > 0 && (onDeleteSelected || onBulkDelete) ? (
-          <Tooltip title="Delete">
-            <IconButton onClick={onDeleteSelected || onBulkDelete}>
-              <Iconify icon="solar:trash-bin-trash-bold" />
-            </IconButton>
-          </Tooltip>
-        ) : null}
-      </Stack>
-
-      {!numSelected && (
-        <Stack direction="row" spacing={2}>
           {onFilterRole && (
-            <FormControl size="small" sx={{ minWidth: 150 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Role</InputLabel>
               <Select
                 value={filterRole}
@@ -85,14 +81,13 @@ export function UserTableToolbar({
               >
                 <MenuItem value="">All Roles</MenuItem>
                 <MenuItem value={UserRole.ADMIN}>Admin</MenuItem>
-                <MenuItem value={UserRole.EDITOR}>Editor</MenuItem>
                 <MenuItem value={UserRole.USER}>User</MenuItem>
               </Select>
             </FormControl>
           )}
 
           {onFilterStatus && (
-            <FormControl size="small" sx={{ minWidth: 150 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Status</InputLabel>
               <Select
                 value={filterStatus}
@@ -108,7 +103,7 @@ export function UserTableToolbar({
           )}
 
           {onFilterSource && (
-            <FormControl size="small" sx={{ minWidth: 150 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Source</InputLabel>
               <Select
                 value={filterSource}
@@ -116,8 +111,8 @@ export function UserTableToolbar({
                 label="Source"
               >
                 <MenuItem value="">All Sources</MenuItem>
-                <MenuItem value={UserSource.ADMIN}>Admin Created</MenuItem>
-                <MenuItem value={UserSource.APP}>App Registered</MenuItem>
+                <MenuItem value={UserSource.ADMIN}>Admin</MenuItem>
+                <MenuItem value={UserSource.APP}>App</MenuItem>
               </Select>
             </FormControl>
           )}

@@ -66,8 +66,13 @@ export function UserDialog({ open, onClose, onSave, user, loading = false }: Use
 
   const handleSubmit = async () => {
     // Validation
-    if (!formData.name || !formData.email) {
-      setError('Name and email are required');
+    if (!formData.name) {
+      setError('Name is required');
+      return;
+    }
+
+    if (!user && !formData.email) {
+      setError('Email is required for new users');
       return;
     }
 
@@ -77,7 +82,18 @@ export function UserDialog({ open, onClose, onSave, user, loading = false }: Use
     }
 
     try {
-      await onSave(formData);
+      // When editing, only send allowed fields (name, role, status)
+      // Email and password cannot be updated via this endpoint
+      if (user) {
+        const updateData = {
+          name: formData.name,
+          role: formData.role,
+        };
+        await onSave(updateData as any);
+      } else {
+        // When creating, send all fields
+        await onSave(formData);
+      }
       onClose();
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to save user');
@@ -111,26 +127,29 @@ export function UserDialog({ open, onClose, onSave, user, loading = false }: Use
               type="email"
               value={formData.email}
               onChange={handleChange('email')}
-              required
+              required={!user}
               disabled={loading || !!user} // Email can't be changed in edit mode
+              helperText={user ? 'Email cannot be changed' : ''}
             />
 
-            <TextField
-              fullWidth
-              label="Password"
-              type="password"
-              value={formData.password}
-              onChange={handleChange('password')}
-              required={!user}
-              placeholder={user ? 'Leave empty to keep current password' : 'Enter password'}
-              disabled={loading}
-            />
+            {!user && (
+              <TextField
+                fullWidth
+                label="Password"
+                type="password"
+                value={formData.password}
+                onChange={handleChange('password')}
+                required
+                placeholder="Enter password"
+                disabled={loading}
+                helperText="Must be at least 8 characters with uppercase, lowercase, number and special character"
+              />
+            )}
 
             <FormControl fullWidth required disabled={loading}>
               <InputLabel>Role</InputLabel>
               <Select value={formData.role} onChange={handleChange('role')} label="Role">
                 <MenuItem value={UserRole.USER}>User</MenuItem>
-                <MenuItem value={UserRole.EDITOR}>Editor</MenuItem>
                 <MenuItem value={UserRole.ADMIN}>Admin</MenuItem>
               </Select>
             </FormControl>

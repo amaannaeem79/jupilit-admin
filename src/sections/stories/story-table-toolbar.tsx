@@ -67,7 +67,7 @@ export function StoryTableToolbar({
               }}
             />
 
-            <FormControl sx={{ minWidth: 160 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Category</InputLabel>
               <Select
                 value={filters.category}
@@ -86,7 +86,7 @@ export function StoryTableToolbar({
               </Select>
             </FormControl>
 
-            <FormControl sx={{ minWidth: 140 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Age Group</InputLabel>
               <Select
                 value={filters.ageGroup}
@@ -100,7 +100,7 @@ export function StoryTableToolbar({
               </Select>
             </FormControl>
 
-            <FormControl sx={{ minWidth: 140 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Access</InputLabel>
               <Select
                 value={filters.accessLevel}
@@ -113,7 +113,7 @@ export function StoryTableToolbar({
               </Select>
             </FormControl>
 
-            <FormControl sx={{ minWidth: 140 }}>
+            <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Status</InputLabel>
               <Select
                 value={filters.status}

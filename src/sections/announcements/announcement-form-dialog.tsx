@@ -63,6 +63,26 @@ export function AnnouncementFormDialog({
 }: AnnouncementFormDialogProps) {
   const [error, setError] = useState<string | null>(null);
 
+  // Helper function to format date for datetime-local input
+  const formatDateForInput = (dateString: string | null | undefined): string | undefined => {
+    if (!dateString) return undefined;
+    try {
+      // Parse the ISO date string and format it for datetime-local input (YYYY-MM-DDTHH:mm)
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return undefined;
+
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    } catch {
+      return undefined;
+    }
+  };
+
   const {
     control,
     handleSubmit,
@@ -89,8 +109,8 @@ export function AnnouncementFormDialog({
         type: announcement.type,
         target_audience: announcement.target_audience,
         status: announcement.status,
-        scheduled_at: announcement.scheduled_at || undefined,
-        expires_at: announcement.expires_at || undefined,
+        scheduled_at: formatDateForInput(announcement.scheduled_at),
+        expires_at: formatDateForInput(announcement.expires_at),
         image_url: announcement.image_url || undefined,
         action_url: announcement.action_url || undefined,
         action_text: announcement.action_text || undefined,

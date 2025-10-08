@@ -90,6 +90,12 @@ export default function AnnouncementsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['announcements'] });
     },
+    onError: (err: unknown) => {
+      // If announcement not found (already deleted), just refetch to update UI
+      if ((err as { response?: { status?: number } })?.response?.status === 404) {
+        queryClient.invalidateQueries({ queryKey: ['announcements'] });
+      }
+    },
   });
 
   // Bulk delete mutation

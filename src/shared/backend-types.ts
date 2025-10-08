@@ -5,7 +5,7 @@
  * DO NOT EDIT MANUALLY - Use sync-types.sh script to update from backend.
  *
  * Source: jupilit-backend/src/database/models/user.model.ts
- * Last synced: 2024-01-07
+ * Last synced: 2025-10-08 15:41:41
  */
 
 // ============================================
@@ -14,7 +14,6 @@
 
 export enum UserRole {
   ADMIN = 'admin',
-  EDITOR = 'editor',
   USER = 'user',
 }
 
@@ -65,10 +64,6 @@ export enum StoryAccessLevel {
   FREE = 'free',
   PREMIUM = 'premium',
 }
-
-// ============================================
-// ANNOUNCEMENT ENUMS - Synced from Backend
-// ============================================
 
 // ============================================
 // USER INTERFACES - Synced from Backend
@@ -159,30 +154,12 @@ export interface UserStatistics {
   freeUsers: number;
   appUsers: number;
   adminUsers: number;
-  newUsersThisMonth: number;
   byAgeGroup: {
     '7-8': number;
     '9-12': number;
     '13-15': number;
   };
-}
-
-// ============================================
-// API RESPONSE WRAPPERS
-// ============================================
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
-
-export interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
+  newUsersThisMonth: number;
 }
 
 // ============================================
@@ -234,15 +211,38 @@ export interface StoryListItem {
 }
 
 export interface StoryStatistics {
-  totalStories: number;
-  activeStories: number;
-  draftStories: number;
-  premiumStories: number;
-  freeStories: number;
-  byCategory: Record<string, number>;
-  byAgeGroup: Record<string, number>;
-  totalViews: number;
-  totalLikes: number;
+  total: number;
+  active: number;
+  inactive: number;
+  draft: number;
+  free: number;
+  premium: number;
+  byCategory: {
+    [key in StoryCategory]: number;
+  };
+  byAgeGroup: {
+    '7-8': number;
+    '9-12': number;
+    '13-15': number;
+  };
+}
+
+// ============================================
+// API RESPONSE WRAPPERS
+// ============================================
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface ApiResponse<T> {
+  statusCode: number;
+  message: string;
+  data: T;
 }
 
 // ============================================

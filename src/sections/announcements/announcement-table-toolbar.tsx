@@ -35,61 +35,50 @@ export function AnnouncementTableToolbar({
   filterStatus,
 }: AnnouncementTableToolbarProps) {
   return (
-    <Stack
-      spacing={2}
-      alignItems={{ xs: 'flex-end', md: 'center' }}
-      direction={{
-        xs: 'column',
-        md: 'row',
-      }}
-      sx={{
-        p: 2.5,
-        pr: { xs: 2.5, md: 1 },
-      }}
-    >
-      <FormControl
-        sx={{
-          flexShrink: 0,
-          width: { xs: 1, md: 200 },
-        }}
-      >
-        <InputLabel>Status</InputLabel>
-        <Select
-          value={filterStatus}
-          onChange={(e) => onFilterStatus(e.target.value)}
-          input={<OutlinedInput label="Status" />}
-        >
-          <MenuItem value="">All</MenuItem>
-          <MenuItem value="active">Active</MenuItem>
-          <MenuItem value="inactive">Inactive</MenuItem>
-          <MenuItem value="scheduled">Scheduled</MenuItem>
-          <MenuItem value="expired">Expired</MenuItem>
-        </Select>
-      </FormControl>
+    <Stack spacing={2} sx={{ p: 2.5 }}>
+      {numSelected > 0 ? (
+        <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" alignItems="center" spacing={2} flexGrow={1}>
+            <Tooltip title="Delete selected">
+              <IconButton color="error" onClick={onDeleteRows}>
+                <Iconify icon="solar:trash-bin-trash-bold" />
+              </IconButton>
+            </Tooltip>
+            <span>{numSelected} selected</span>
+          </Stack>
+        </Stack>
+      ) : (
+        <Stack direction="row" spacing={2} alignItems="center">
+          <TextField
+            value={filterName}
+            onChange={onFilterName}
+            placeholder="Search announcements..."
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
+                </InputAdornment>
+              ),
+            }}
+            sx={{ flex: 1, maxWidth: 320 }}
+          />
 
-      <Stack direction="row" alignItems="center" spacing={2} flexGrow={1} sx={{ width: 1 }}>
-        <TextField
-          fullWidth
-          value={filterName}
-          onChange={onFilterName}
-          placeholder="Search announcements..."
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
-              </InputAdornment>
-            ),
-          }}
-        />
-
-        {numSelected > 0 && (
-          <Tooltip title="Delete selected">
-            <IconButton color="error" onClick={onDeleteRows}>
-              <Iconify icon="solar:trash-bin-trash-bold" />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Stack>
+          <FormControl size="medium" sx={{ minWidth: 150 }}>
+            <InputLabel>Status</InputLabel>
+            <Select
+              value={filterStatus}
+              onChange={(e) => onFilterStatus(e.target.value)}
+              label="Status"
+            >
+              <MenuItem value="">All</MenuItem>
+              <MenuItem value="active">Active</MenuItem>
+              <MenuItem value="inactive">Inactive</MenuItem>
+              <MenuItem value="scheduled">Scheduled</MenuItem>
+              <MenuItem value="expired">Expired</MenuItem>
+            </Select>
+          </FormControl>
+        </Stack>
+      )}
     </Stack>
   );
 }
