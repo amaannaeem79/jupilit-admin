@@ -52,17 +52,35 @@ function StatItem({ title, value, icon, color }: StatItemProps) {
 
 // ----------------------------------------------------------------------
 
-export function UserStatisticsWidget() {
-  const [stats, setStats] = useState<UserStatistics | null>(null);
-  const [loading, setLoading] = useState(true);
+type UserStatisticsWidgetProps = {
+  statistics?: UserStatistics | null;
+  loading?: boolean;
+};
+
+export function UserStatisticsWidget({
+  statistics: propStats,
+  loading: propLoading,
+}: UserStatisticsWidgetProps = {}) {
+  const [stats, setStats] = useState<UserStatistics | null>(propStats || null);
+  const [loading, setLoading] = useState(propLoading !== undefined ? propLoading : true);
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
+    // If statistics are provided as props, use them
+    if (propStats !== undefined) {
+      setStats(propStats);
+      setLoading(false);
+      return;
+    }
+
+    // Otherwise, fetch from API
     const fetchStats = async () => {
       try {
         const response = await usersService.getUserStatistics();
-        if (response) {
-          setStats(response);
+        // Handle wrapped response
+        const data = (response as any).data || response;
+        if (data) {
+          setStats(data);
         }
       } catch (err: any) {
         setError(err.response?.data?.message || 'Failed to load statistics');
@@ -73,7 +91,14 @@ export function UserStatisticsWidget() {
     };
 
     fetchStats();
-  }, []);
+  }, [propStats]);
+
+  // Update when prop loading changes
+  useEffect(() => {
+    if (propLoading !== undefined) {
+      setLoading(propLoading);
+    }
+  }, [propLoading]);
 
   if (loading) {
     return (
@@ -103,71 +128,96 @@ export function UserStatisticsWidget() {
     <Card>
       <CardHeader title="User Statistics" subheader="Overview of all users" />
 
-      <Stack spacing={3} sx={{ p: 3 }}>
-        <StatItem
-          title="Total Users"
-          value={stats.totalUsers || 0}
-          icon="solar:users-group-rounded-bold"
-          color="primary"
-        />
+      <Box sx={{ p: 3 }}>
+        {/* Top Row - Main Stats in Horizontal Grid */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(2, 1fr)',
+              sm: 'repeat(4, 1fr)',
+            },
+            gap: 3,
+            mb: 4,
+          }}
+        >
+          <StatItem
+            title="Total Users"
+            value={stats.totalUsers || 0}
+            icon="solar:users-group-rounded-bold"
+            color="primary"
+          />
 
-        <StatItem
-          title="Active Users"
-          value={stats.activeUsers || 0}
-          icon="solar:check-circle-bold"
-          color="success"
-        />
+          <StatItem
+            title="Active Users"
+            value={stats.activeUsers || 0}
+            icon="solar:check-circle-bold"
+            color="success"
+          />
 
-        <StatItem
-          title="Premium Users"
-          value={stats.premiumUsers || 0}
-          icon="solar:star-bold"
-          color="warning"
-        />
+          <StatItem
+            title="Premium Users"
+            value={stats.premiumUsers || 0}
+            icon="solar:star-bold"
+            color="warning"
+          />
 
-        <StatItem
-          title="New This Month"
-          value={stats.newUsersThisMonth || 0}
-          icon="solar:user-plus-bold"
-          color="info"
-        />
-
-        <Box sx={{ pt: 2, borderTop: '1px dashed', borderColor: 'divider' }}>
-          <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            By Age Group
-          </Typography>
-          <Stack spacing={1.5}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2">7-8 years</Typography>
-              <Typography variant="subtitle2">{stats.byAgeGroup?.['7-8'] || 0}</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2">9-12 years</Typography>
-              <Typography variant="subtitle2">{stats.byAgeGroup?.['9-12'] || 0}</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2">13-15 years</Typography>
-              <Typography variant="subtitle2">{stats.byAgeGroup?.['13-15'] || 0}</Typography>
-            </Box>
-          </Stack>
+          <StatItem
+            title="New This Month"
+            value={stats.newUsersThisMonth || 0}
+            icon="solar:user-plus-bold"
+            color="info"
+          />
         </Box>
 
-        <Box sx={{ pt: 2, borderTop: '1px dashed', borderColor: 'divider' }}>
-          <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
-            User Source
-          </Typography>
-          <Stack spacing={1.5}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2">Admin Created</Typography>
-              <Typography variant="subtitle2">{stats.adminUsers || 0}</Typography>
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2">App Registered</Typography>
-              <Typography variant="subtitle2">{stats.appUsers || 0}</Typography>
-            </Box>
-          </Stack>
+        {/* Bottom Row - Detailed Stats */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, 1fr)',
+            },
+            gap: 3,
+          }}
+        >
+          <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'background.neutral' }}>
+            <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
+              By Age Group
+            </Typography>
+            <Stack spacing={1.5}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="body2">7-8 years</Typography>
+                <Typography variant="subtitle2">{stats.byAgeGroup?.['7-8'] || 0}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="body2">9-12 years</Typography>
+                <Typography variant="subtitle2">{stats.byAgeGroup?.['9-12'] || 0}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="body2">13-15 years</Typography>
+                <Typography variant="subtitle2">{stats.byAgeGroup?.['13-15'] || 0}</Typography>
+              </Box>
+            </Stack>
+          </Box>
+
+          <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'background.neutral' }}>
+            <Typography variant="subtitle2" sx={{ mb: 2, color: 'text.secondary' }}>
+              User Source
+            </Typography>
+            <Stack spacing={1.5}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="body2">Admin Created</Typography>
+                <Typography variant="subtitle2">{stats.adminUsers || 0}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="body2">App Registered</Typography>
+                <Typography variant="subtitle2">{stats.appUsers || 0}</Typography>
+              </Box>
+            </Stack>
+          </Box>
         </Box>
-      </Stack>
+      </Box>
     </Card>
   );
 }
