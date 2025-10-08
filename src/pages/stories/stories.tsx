@@ -1,3 +1,5 @@
+import type { UserProps } from 'src/sections/user/user-table-row';
+
 import { useState, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
@@ -21,8 +23,6 @@ import { TableEmptyRows } from 'src/sections/user/table-empty-rows';
 import { UserTableToolbar } from 'src/sections/user/user-table-toolbar';
 import { emptyRows, applyFilter, getComparator } from 'src/sections/user/utils';
 
-import type { UserProps } from 'src/sections/user/user-table-row';
-
 // ----------------------------------------------------------------------
 
 export default function StoriesPage() {
@@ -33,27 +33,9 @@ export default function StoriesPage() {
   const [orderBy, setOrderBy] = useState('name');
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  // Mock data for stories
-  const stories: UserProps[] = [
-    {
-      id: '1',
-      name: 'The Adventure Begins',
-      role: 'Adventure',
-      company: 'John Doe',
-      avatarUrl: '/assets/images/avatar/avatar-1.webp',
-      status: 'active',
-      isVerified: true,
-    },
-    {
-      id: '2',
-      name: 'Magic Kingdom',
-      role: 'Fantasy',
-      company: 'Jane Smith',
-      avatarUrl: '/assets/images/avatar/avatar-2.webp',
-      status: 'banned',
-      isVerified: false,
-    },
-  ];
+  // Mock data for stories - TODO: Replace with actual story type
+  // Temporarily using minimal User structure to avoid type errors
+  const stories: UserProps[] = [];
 
   const handleSort = useCallback(
     (id: string) => {

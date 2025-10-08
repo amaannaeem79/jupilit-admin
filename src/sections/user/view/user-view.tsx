@@ -31,8 +31,9 @@ export function UserView() {
 
   const [filterName, setFilterName] = useState('');
 
+  // TODO: Replace _users with actual API data - temporarily using empty array
   const dataFiltered: UserProps[] = applyFilter({
-    inputData: _users,
+    inputData: [], // _users - temporarily disabled due to type mismatch
     comparator: getComparator(table.order, table.orderBy),
     filterName,
   });

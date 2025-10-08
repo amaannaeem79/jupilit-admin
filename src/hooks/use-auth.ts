@@ -1,11 +1,11 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { useMutation, useQuery } from '@tanstack/react-query';
-
 import type { RootState } from 'src/redux/store';
 import type { LoginRequest } from 'src/types/auth.types';
 
-import { logout as logoutAction, setCredentials, setLoading } from 'src/redux/slices/auth-slice';
+import { useSelector, useDispatch } from 'react-redux';
+import { useQuery, useMutation } from '@tanstack/react-query';
+
 import { authService } from 'src/services/auth.service';
+import { setLoading, setCredentials, logout as logoutAction } from 'src/redux/slices/auth-slice';
 
 export const useAuth = () => {
   const dispatch = useDispatch();
@@ -15,7 +15,7 @@ export const useAuth = () => {
     mutationFn: (credentials: LoginRequest) => authService.login(credentials),
     onMutate: () => dispatch(setLoading(true)),
     onSuccess: (response) => {
-      dispatch(setCredentials(response.data));
+      dispatch(setCredentials(response));
     },
     onError: () => dispatch(setLoading(false)),
   });
@@ -43,7 +43,7 @@ export const useAuth = () => {
     logout,
     isLoggingIn: loginMutation.isPending,
     isLoggingOut: logoutMutation.isPending,
-    profileData: profileQuery.data?.data,
+    profileData: profileQuery.data,
     isProfileLoading: profileQuery.isLoading,
   };
 };

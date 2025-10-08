@@ -1,4 +1,6 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosInstance, AxiosResponse, AxiosRequestConfig } from 'axios';
+
+import axios from 'axios';
 
 import { appConfig } from 'src/config/app.config';
 
@@ -32,7 +34,15 @@ class ApiService {
 
     // Response interceptor
     this.api.interceptors.response.use(
-      (response: AxiosResponse) => response,
+      (response: AxiosResponse) => {
+        // Unwrap the standardized backend response format
+        // Backend returns: { success, message, statusCode, data, timestamp }
+        // We want to return just the 'data' field
+        if (response.data && typeof response.data === 'object' && 'data' in response.data) {
+          return { ...response, data: response.data.data };
+        }
+        return response;
+      },
       (error) => {
         if (error.response?.status === 401) {
           localStorage.removeItem('token');
