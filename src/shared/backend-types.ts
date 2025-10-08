@@ -41,6 +41,36 @@ export enum UserSource {
 }
 
 // ============================================
+// STORY ENUMS - Synced from Backend
+// ============================================
+
+export enum StoryCategory {
+  ADVENTURE = 'adventure',
+  FANTASY = 'fantasy',
+  SCIENCE = 'science',
+  HISTORY = 'history',
+  FAIRY_TALE = 'fairy_tale',
+  MYSTERY = 'mystery',
+  COMEDY = 'comedy',
+  EDUCATIONAL = 'educational',
+}
+
+export enum StoryStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  DRAFT = 'draft',
+}
+
+export enum StoryAccessLevel {
+  FREE = 'free',
+  PREMIUM = 'premium',
+}
+
+// ============================================
+// ANNOUNCEMENT ENUMS - Synced from Backend
+// ============================================
+
+// ============================================
 // USER INTERFACES - Synced from Backend
 // ============================================
 
@@ -153,6 +183,66 @@ export interface ApiResponse<T> {
   statusCode: number;
   message: string;
   data: T;
+}
+
+// ============================================
+// STORY INTERFACES - Synced from Backend
+// ============================================
+
+export interface Story {
+  id: string;
+  title: string;
+  content: string;
+  summary: string | null;
+  cover_image: string | null;
+  author: string | null;
+  category: StoryCategory;
+  age_group: AgeGroup;
+  access_level: StoryAccessLevel;
+  status: StoryStatus;
+  word_count: number;
+  character_count: number;
+  estimated_reading_time_minutes: number;
+  suggested_pages: number;
+  points_reward: number;
+  views: number;
+  likes: number;
+  completed_count: number;
+  tags: string[] | null;
+  illustrations: string[] | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface StoryListItem {
+  id: string;
+  title: string;
+  summary: string | null;
+  cover_image: string | null;
+  author: string | null;
+  category: StoryCategory;
+  age_group: AgeGroup;
+  access_level: StoryAccessLevel;
+  status: StoryStatus;
+  word_count: number;
+  estimated_reading_time_minutes: number;
+  suggested_pages: number;
+  points_reward: number;
+  views: number;
+  likes: number;
+  created_at: Date;
+}
+
+export interface StoryStatistics {
+  totalStories: number;
+  activeStories: number;
+  draftStories: number;
+  premiumStories: number;
+  freeStories: number;
+  byCategory: Record<string, number>;
+  byAgeGroup: Record<string, number>;
+  totalViews: number;
+  totalLikes: number;
 }
 
 // ============================================
