@@ -52,6 +52,7 @@ export function Logo({
           height: 60,
           ...(!isSingle && { width: 200, height: 60 }),
           ...(disabled && { pointerEvents: 'none' }),
+          marginBottom: 2,
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

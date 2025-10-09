@@ -21,7 +21,11 @@ export const Page404 = lazy(() => import('src/pages/page-not-found'));
 // Custom Jupilit pages
 export const StoriesPage = lazy(() => import('src/pages/stories/stories'));
 export const AnnouncementsPage = lazy(() => import('src/pages/announcements/announcements'));
+export const AnnouncementDetailPage = lazy(
+  () => import('src/pages/announcements/announcement-detail')
+);
 export const UsersManagementPage = lazy(() => import('src/pages/users/users'));
+export const NotificationsPage = lazy(() => import('src/pages/notifications/notifications'));
 
 const renderFallback = () => (
   <Box
@@ -58,7 +62,9 @@ export const routesSection: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: 'stories', element: <StoriesPage /> },
       { path: 'announcements', element: <AnnouncementsPage /> },
+      { path: 'announcements/:id', element: <AnnouncementDetailPage /> },
       { path: 'users', element: <UsersManagementPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
     ],
   },
   {
