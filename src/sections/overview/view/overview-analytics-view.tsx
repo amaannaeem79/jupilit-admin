@@ -13,13 +13,15 @@ import { usersService } from 'src/services/users.service';
 import { storiesService } from 'src/services/stories.service';
 import { announcementService } from 'src/services/announcements.service';
 
+import { Iconify } from 'src/components/iconify';
+
 import { UserStatisticsWidget } from '../user-statistics-widget';
 import { AnalyticsWidgetSummary } from '../analytics-widget-summary';
 
 // ----------------------------------------------------------------------
 
-// Helper function to generate trend data based on current value
-const generateTrendData = (currentValue: number, isGrowing: boolean = true): number[] => {
+// Helper function to generate daily trend data based on current value
+const generateDailyTrendData = (currentValue: number, isGrowing: boolean = true): number[] => {
   if (currentValue === 0) return [0, 0, 0, 0, 0, 0, 0, 0];
 
   const data: number[] = [];
@@ -34,8 +36,23 @@ const generateTrendData = (currentValue: number, isGrowing: boolean = true): num
     data.push(Math.max(0, Math.floor(value)));
   }
 
-  data.push(currentValue); // Last value is current
+  data.push(currentValue); // Last value is current (today)
   return data;
+};
+
+// Helper function to get last 8 days labels (e.g., "Mon", "Tue", "Wed")
+const getDailyCategories = (): string[] => {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const categories: string[] = [];
+  const today = new Date();
+
+  for (let i = 7; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+    categories.push(days[date.getDay()]);
+  }
+
+  return categories;
 };
 
 // Helper function to calculate percentage change
@@ -96,6 +113,9 @@ export function OverviewAnalyticsView() {
   const announcementActivePercent =
     totalAnnouncements > 0 ? (activeAnnouncements / totalAnnouncements) * 100 : 0;
 
+  // Get daily categories for all charts
+  const dailyCategories = getDailyCategories();
+
   return (
     <DashboardContent maxWidth="xl">
       <Typography variant="h4" sx={{ mb: { xs: 3, md: 5 } }}>
@@ -109,10 +129,10 @@ export function OverviewAnalyticsView() {
             title={t('dashboard.totalUsers')}
             percent={userGrowthPercent}
             total={totalUsers}
-            icon={<img alt="Total Users" src="/assets/icons/glass/ic-glass-users.svg" />}
+            icon={<Iconify icon={'solar:users-group-rounded-bold-duotone' as any} width={48} />}
             chart={{
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: generateTrendData(totalUsers, userGrowthPercent >= 0),
+              categories: dailyCategories,
+              series: generateDailyTrendData(totalUsers, userGrowthPercent >= 0),
             }}
           />
         </Grid>
@@ -123,10 +143,10 @@ export function OverviewAnalyticsView() {
             percent={Number(activeStoriesPercent.toFixed(1))}
             total={totalStories}
             color="secondary"
-            icon={<img alt="Total Stories" src="/assets/icons/glass/ic-glass-bag.svg" />}
+            icon={<Iconify icon={'solar:book-bookmark-bold-duotone' as any} width={48} />}
             chart={{
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: generateTrendData(totalStories, totalStories > draftStories),
+              categories: dailyCategories,
+              series: generateDailyTrendData(totalStories, totalStories > draftStories),
             }}
           />
         </Grid>
@@ -137,10 +157,10 @@ export function OverviewAnalyticsView() {
             percent={Number(premiumPercent.toFixed(1))}
             total={premiumUsers}
             color="warning"
-            icon={<img alt="Premium Users" src="/assets/icons/glass/ic-glass-buy.svg" />}
+            icon={<Iconify icon={'solar:cart-large-2-bold-duotone' as any} width={48} />}
             chart={{
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: generateTrendData(premiumUsers, premiumUsers > 0),
+              categories: dailyCategories,
+              series: generateDailyTrendData(premiumUsers, premiumUsers > 0),
             }}
           />
         </Grid>
@@ -151,10 +171,10 @@ export function OverviewAnalyticsView() {
             percent={Number(announcementActivePercent.toFixed(1))}
             total={totalAnnouncements}
             color="error"
-            icon={<img alt="Announcements" src="/assets/icons/glass/ic-glass-message.svg" />}
+            icon={<Iconify icon={'solar:chat-round-line-bold-duotone' as any} width={48} />}
             chart={{
-              categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-              series: generateTrendData(totalAnnouncements, scheduledAnnouncements > 0),
+              categories: dailyCategories,
+              series: generateDailyTrendData(totalAnnouncements, scheduledAnnouncements > 0),
             }}
           />
         </Grid>

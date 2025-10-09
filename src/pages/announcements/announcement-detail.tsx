@@ -1,6 +1,7 @@
 import type { Announcement } from 'src/types/announcement.types';
 
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
@@ -21,6 +22,7 @@ import { Iconify } from 'src/components/iconify';
 // ----------------------------------------------------------------------
 
 export default function AnnouncementDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -72,13 +74,13 @@ export default function AnnouncementDetailPage() {
           sx={{ mb: 3, color: 'error.main', mx: 'auto' }}
         />
         <Typography variant="h4" sx={{ mb: 2 }}>
-          Announcement Not Found
+          {t('404.title')}
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-          {error || 'The announcement you are looking for does not exist.'}
+          {error || t('404.description')}
         </Typography>
         <Button variant="contained" onClick={handleBack}>
-          Back to Announcements
+          {t('announcements.backToList')}
         </Button>
       </Box>
     );
@@ -91,7 +93,7 @@ export default function AnnouncementDetailPage() {
         <IconButton onClick={handleBack} sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
           <Iconify icon={'eva:arrow-back-fill' as any} />
         </IconButton>
-        <Typography variant="h4">Announcement Details</Typography>
+        <Typography variant="h4">{t('announcements.announcementDetails')}</Typography>
       </Stack>
 
       {/* Main Content Card */}
@@ -111,7 +113,7 @@ export default function AnnouncementDetailPage() {
                 sx={{ fontWeight: 600, textTransform: 'capitalize' }}
               />
               <Chip
-                label={`Priority: ${announcement.priority}`}
+                label={`${t('announcements.priority')}: ${announcement.priority}`}
                 color={
                   announcement.priority >= 8
                     ? 'error'
@@ -139,7 +141,7 @@ export default function AnnouncementDetailPage() {
         >
           <Box sx={{ flex: 1 }}>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-              Created
+              {t('announcements.createdDate')}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               <Iconify icon={'solar:calendar-bold-duotone' as any} width={16} sx={{ mr: 0.5 }} />
@@ -154,7 +156,7 @@ export default function AnnouncementDetailPage() {
                 color="text.secondary"
                 sx={{ display: 'block', mb: 0.5 }}
               >
-                Scheduled
+                {t('announcements.scheduledDate')}
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 <Iconify
@@ -169,7 +171,7 @@ export default function AnnouncementDetailPage() {
 
           <Box sx={{ flex: 1 }}>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-              Last Updated
+              {t('announcements.lastUpdated')}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               <Iconify icon={'solar:refresh-bold-duotone' as any} width={16} sx={{ mr: 0.5 }} />
@@ -181,7 +183,7 @@ export default function AnnouncementDetailPage() {
         {/* Content */}
         <Box>
           <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-            Message
+            {t('announcements.message')}
           </Typography>
           <Typography
             variant="body1"
@@ -199,14 +201,14 @@ export default function AnnouncementDetailPage() {
         {/* Actions */}
         <Stack direction="row" spacing={2} mt={4} justifyContent="flex-end">
           <Button variant="outlined" onClick={handleBack}>
-            Back to List
+            {t('announcements.backToList')}
           </Button>
           <Button
             variant="contained"
             startIcon={<Iconify icon={'solar:pen-bold' as any} />}
             onClick={() => navigate(`/announcements?edit=${announcement.id}`)}
           >
-            Edit Announcement
+            {t('announcements.editAnnouncement')}
           </Button>
         </Stack>
       </Card>

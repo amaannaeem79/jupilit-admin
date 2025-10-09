@@ -1,6 +1,7 @@
 import type { AdminNotification } from 'src/services/socket.service';
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -25,6 +26,7 @@ import { Iconify } from 'src/components/iconify';
 // ----------------------------------------------------------------------
 
 export default function NotificationsPage() {
+  const { t } = useTranslation();
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead, deleteNotification } =
     useNotifications();
 
@@ -64,10 +66,10 @@ export default function NotificationsPage() {
         <Stack direction="row" alignItems="center" justifyContent="space-between" mb={3}>
           <div>
             <Typography variant="h4" sx={{ mb: 1 }}>
-              Notifications
+              {t('notifications.title')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              You have {unreadCount} unread {unreadCount === 1 ? 'notification' : 'notifications'}
+              {t('notifications.youHaveUnread', { count: unreadCount })}
             </Typography>
           </div>
 
@@ -77,7 +79,7 @@ export default function NotificationsPage() {
               startIcon={<Iconify icon={'eva:checkmark-fill' as any} />}
               onClick={() => markAllAsRead()}
             >
-              Mark all as read
+              {t('notifications.markAllAsRead')}
             </Button>
           )}
         </Stack>
@@ -86,19 +88,19 @@ export default function NotificationsPage() {
         <Card sx={{ mb: 3, p: 2 }}>
           <Stack direction="row" spacing={1}>
             <Chip
-              label={`All (${notifications.length})`}
+              label={`${t('notifications.all')} (${notifications.length})`}
               onClick={() => setFilter('all')}
               color={filter === 'all' ? 'primary' : 'default'}
               variant={filter === 'all' ? 'filled' : 'outlined'}
             />
             <Chip
-              label={`Unread (${notifications.filter((n) => !n.is_read).length})`}
+              label={`${t('notifications.unread')} (${notifications.filter((n) => !n.is_read).length})`}
               onClick={() => setFilter('unread')}
               color={filter === 'unread' ? 'primary' : 'default'}
               variant={filter === 'unread' ? 'filled' : 'outlined'}
             />
             <Chip
-              label={`Read (${notifications.filter((n) => n.is_read).length})`}
+              label={`${t('notifications.read')} (${notifications.filter((n) => n.is_read).length})`}
               onClick={() => setFilter('read')}
               color={filter === 'read' ? 'primary' : 'default'}
               variant={filter === 'read' ? 'filled' : 'outlined'}
@@ -119,7 +121,7 @@ export default function NotificationsPage() {
               sx={{ mb: 2, color: 'text.disabled', mx: 'auto' }}
             />
             <Typography variant="h6" color="text.secondary">
-              No {filter !== 'all' && filter} notifications
+              {t('notifications.noNotifications')}
             </Typography>
           </Card>
         ) : (
@@ -343,6 +345,8 @@ function NotificationDetailsDialog({
   onClose,
   onDelete,
 }: NotificationDetailsDialogProps) {
+  const { t } = useTranslation();
+
   const handleDelete = () => {
     if (notification) {
       onDelete(notification.id);
@@ -464,7 +468,7 @@ function NotificationDetailsDialog({
       <DialogContent sx={{ py: 3 }}>
         <Box sx={{ mb: 3 }}>
           <Typography variant="subtitle2" sx={{ color: 'text.secondary', mb: 1 }}>
-            Message
+            {t('announcements.message')}
           </Typography>
           <Typography variant="body1" sx={{ lineHeight: 1.8 }}>
             {notification.message}
@@ -480,7 +484,7 @@ function NotificationDetailsDialog({
             }}
           >
             <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
-              Details
+              {t('notifications.details')}
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               {Object.entries(notification.metadata).map(([key, value]) => (
@@ -519,7 +523,7 @@ function NotificationDetailsDialog({
           startIcon={<Iconify icon={'eva:trash-2-outline' as any} />}
           onClick={handleDelete}
         >
-          Delete
+          {t('common.delete')}
         </Button>
 
         {notification.link && (
@@ -530,12 +534,12 @@ function NotificationDetailsDialog({
             onClick={handleViewAnnouncement}
             sx={{ ml: 'auto' }}
           >
-            View Announcement
+            {t('notifications.viewAnnouncement')}
           </Button>
         )}
 
         <Button variant="outlined" onClick={onClose}>
-          Close
+          {t('common.cancel')}
         </Button>
       </DialogActions>
     </Dialog>

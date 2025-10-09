@@ -3,6 +3,7 @@ import type { AdminNotification } from 'src/services/socket.service';
 
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -34,6 +35,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 export type NotificationsPopoverProps = IconButtonProps;
 
 export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead, deleteNotification } =
     useNotifications();
@@ -137,14 +139,14 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
           }}
         >
           <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="subtitle1">Notifications</Typography>
+            <Typography variant="subtitle1">{t('notifications.title')}</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              You have {unreadCount} unread {unreadCount === 1 ? 'message' : 'messages'}
+              {t('notifications.youHaveUnread', { count: unreadCount })}
             </Typography>
           </Box>
 
           {unreadCount > 0 && (
-            <Tooltip title="Mark all as read">
+            <Tooltip title={t('notifications.markAllAsRead')}>
               <IconButton color="primary" onClick={handleMarkAllAsRead}>
                 <Iconify icon="eva:done-all-fill" />
               </IconButton>
@@ -162,7 +164,7 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
           ) : notifications.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 3 }}>
               <Typography variant="body2" color="text.secondary">
-                No notifications yet
+                {t('notifications.noNotifications')}
               </Typography>
             </Box>
           ) : (
@@ -181,7 +183,7 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
                     }}
                     disableRipple
                   >
-                    New ({unreadNotifications.length})
+                    {t('notifications.new')} ({unreadNotifications.length})
                   </ListItemButton>
                   {unreadNotifications.map((notification) => (
                     <NotificationItem
@@ -209,7 +211,7 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
                     }}
                     disableRipple
                   >
-                    Earlier ({readNotifications.length})
+                    {t('notifications.earlier')} ({readNotifications.length})
                   </ListItemButton>
                   {readNotifications.slice(0, 5).map((notification) => (
                     <NotificationItem
@@ -230,7 +232,7 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
 
         <Box sx={{ p: 1 }}>
           <Button fullWidth disableRipple color="inherit" onClick={handleViewAll}>
-            View all
+            {t('notifications.viewAll')}
           </Button>
         </Box>
       </Popover>

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { Label } from 'src/components/label';
 import { SvgColor } from 'src/components/svg-color';
 
@@ -12,25 +14,29 @@ export type NavItem = {
   info?: React.ReactNode;
 };
 
-export const navData = [
-  {
-    title: 'Dashboard',
-    path: '/',
-    icon: icon('ic-analytics'),
-  },
-  {
-    title: 'Users',
-    path: '/users',
-    icon: icon('ic-user'),
-  },
-  {
-    title: 'Stories',
-    path: '/stories',
-    icon: icon('ic-blog'),
-  },
-  {
-    title: 'Announcements',
-    path: '/announcements',
-    icon: icon('ic-disabled'),
-  },
-];
+export const useNavData = () => {
+  const { t } = useTranslation();
+
+  return [
+    {
+      title: t('nav.dashboard'),
+      path: '/',
+      icon: icon('ic-analytics'),
+    },
+    {
+      title: t('nav.users'),
+      path: '/users',
+      icon: icon('ic-user'),
+    },
+    {
+      title: t('nav.stories'),
+      path: '/stories',
+      icon: icon('ic-blog'),
+    },
+    {
+      title: t('nav.announcements'),
+      path: '/announcements',
+      icon: icon('ic-disabled'),
+    },
+  ];
+};

@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
@@ -18,6 +19,7 @@ import { Iconify } from 'src/components/iconify';
 // ----------------------------------------------------------------------
 
 export function SignInView() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { login, isLoggingIn } = useAuth();
 
@@ -61,7 +63,7 @@ export function SignInView() {
       <TextField
         fullWidth
         name="email"
-        label="Email address"
+        label={t('auth.email')}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         disabled={isLoggingIn}
@@ -74,7 +76,7 @@ export function SignInView() {
       <TextField
         fullWidth
         name="password"
-        label="Password"
+        label={t('auth.password')}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         type={showPassword ? 'text' : 'password'}
@@ -106,7 +108,7 @@ export function SignInView() {
         variant="contained"
         disabled={isLoggingIn}
       >
-        {isLoggingIn ? <CircularProgress size={24} /> : 'Sign in'}
+        {isLoggingIn ? <CircularProgress size={24} /> : t('auth.signIn')}
       </Button>
     </Box>
   );
@@ -122,14 +124,14 @@ export function SignInView() {
           mb: 5,
         }}
       >
-        <Typography variant="h5">Sign in to Jupilit Admin</Typography>
+        <Typography variant="h5">{t('auth.signIn')}</Typography>
         <Typography
           variant="body2"
           sx={{
             color: 'text.secondary',
           }}
         >
-          Enter your admin credentials to continue
+          {t('auth.signInToYourAccount')}
         </Typography>
       </Box>
       {renderForm}
