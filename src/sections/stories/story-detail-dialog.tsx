@@ -184,6 +184,85 @@ export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailD
           </>
         )}
 
+        {/* Story Images */}
+        {story.images && story.images.length > 0 && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <Box>
+              <Typography variant="subtitle2" color="text.secondary" fontWeight={600} mb={2}>
+                Story Images ({story.images.length})
+              </Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {story.images
+                  .sort((a, b) => {
+                    if (a.page_number !== b.page_number) {
+                      return a.page_number - b.page_number;
+                    }
+                    return (a.display_order || 0) - (b.display_order || 0);
+                  })
+                  .map((image, index) => (
+                    <Box
+                      key={index}
+                      sx={{
+                        p: 2,
+                        bgcolor: 'background.neutral',
+                        borderRadius: 1.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
+                        <Chip label={`Page ${image.page_number}`} size="small" color="primary" />
+                        <Chip
+                          label={image.position.toUpperCase()}
+                          size="small"
+                          variant="outlined"
+                        />
+                        {image.display_order !== undefined && image.display_order > 0 && (
+                          <Chip
+                            label={`Order: ${image.display_order}`}
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
+                        {image.width_percentage && image.width_percentage !== 100 && (
+                          <Chip
+                            label={`Width: ${image.width_percentage}%`}
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
+                      </Box>
+                      <Box
+                        component="img"
+                        src={image.image_url}
+                        alt={image.alt_text || `Story image ${index + 1}`}
+                        sx={{
+                          width: `${image.width_percentage || 100}%`,
+                          maxHeight: 250,
+                          objectFit: 'contain',
+                          borderRadius: 1,
+                          bgcolor: 'background.paper',
+                        }}
+                      />
+                      {image.caption && (
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          display="block"
+                          mt={1}
+                          fontStyle="italic"
+                        >
+                          {image.caption}
+                        </Typography>
+                      )}
+                    </Box>
+                  ))}
+              </Box>
+            </Box>
+          </>
+        )}
+
         {/* Timestamps */}
         <Divider sx={{ my: 2 }} />
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>

@@ -65,6 +65,13 @@ export enum StoryAccessLevel {
   PREMIUM = 'premium',
 }
 
+export enum ImagePosition {
+  TOP = 'top',
+  BOTTOM = 'bottom',
+  MIDDLE = 'middle',
+  FULL = 'full',
+}
+
 // ============================================
 // USER INTERFACES - Synced from Backend
 // ============================================
@@ -166,6 +173,20 @@ export interface UserStatistics {
 // STORY INTERFACES - Synced from Backend
 // ============================================
 
+export interface StoryImage {
+  id?: string;
+  story_id?: string;
+  image_url: string;
+  page_number: number;
+  position: ImagePosition;
+  display_order?: number;
+  alt_text?: string;
+  caption?: string;
+  width_percentage?: number;
+  created_at?: Date;
+  updated_at?: Date;
+}
+
 export interface Story {
   id: string;
   title: string;
@@ -187,6 +208,7 @@ export interface Story {
   completed_count: number;
   tags: string[] | null;
   illustrations: string[] | null;
+  images?: StoryImage[];
   created_at: Date;
   updated_at: Date;
 }
@@ -207,6 +229,7 @@ export interface StoryListItem {
   points_reward: number;
   views: number;
   likes: number;
+  images?: StoryImage[];
   created_at: Date;
 }
 

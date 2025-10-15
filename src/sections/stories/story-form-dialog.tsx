@@ -1,5 +1,5 @@
 /* eslint-disable perfectionist/sort-imports */
-import type { Story } from 'src/types/story.types';
+import type { Story, StoryImage } from 'src/types/story.types';
 import type { CreateStoryData, UpdateStoryData } from 'src/services/stories.service';
 
 import { useState, useEffect } from 'react';
@@ -26,6 +26,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 
 import { storiesService } from 'src/services/stories.service';
 import { AgeGroup, StoryCategory, StoryStatus, StoryAccessLevel } from 'src/types/story.types';
+import { StoryImagesManager } from './story-images-manager';
 /* eslint-enable perfectionist/sort-imports */
 
 // ----------------------------------------------------------------------
@@ -64,6 +65,7 @@ type StoryFormDialogProps = {
 export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDialogProps) {
   const [error, setError] = useState<string | null>(null);
   const [wordCount, setWordCount] = useState(0);
+  const [images, setImages] = useState<StoryImage[]>([]);
 
   const isEdit = !!story;
 
@@ -106,6 +108,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           status: story.status,
           points_reward: story.points_reward,
         });
+        setImages(story.images || []);
       } else {
         reset({
           title: '',
@@ -119,6 +122,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           status: 'draft',
           points_reward: 10,
         });
+        setImages([]);
       }
     }
   }, [open, story, reset]);
@@ -146,6 +150,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         access_level: data.access_level as StoryAccessLevel,
         status: data.status as StoryStatus,
         points_reward: data.points_reward || undefined,
+        images: images.length > 0 ? images : undefined,
       };
 
       if (isEdit && story) {
@@ -165,15 +170,16 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     reset();
     setError(null);
     setWordCount(0);
+    setImages([]);
     onClose();
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+    <Dialog open={open} onClose={handleClose} maxWidth="lg" fullWidth>
       <DialogTitle>{isEdit ? 'Edit Story' : 'Create New Story'}</DialogTitle>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        <DialogContent>
+        <DialogContent dividers sx={{ maxHeight: '70vh' }}>
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
@@ -290,6 +296,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
               error={!!errors.points_reward}
               helperText={errors.points_reward?.message || 'Points awarded for reading this story'}
             />
+
+            {/* Story Images Manager */}
+            <StoryImagesManager images={images} onChange={setImages} />
 
             <Box sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
               <Typography variant="caption" color="text.secondary">

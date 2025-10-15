@@ -6,6 +6,7 @@ import type {
   AgeGroup,
   StoryAccessLevel,
   StoryStatus,
+  StoryImage,
 } from 'src/shared/backend-types';
 
 import { apiService } from './api.service';
@@ -43,6 +44,7 @@ export interface CreateStoryData {
   points_reward?: number;
   tags?: string[];
   illustrations?: string[];
+  images?: StoryImage[];
 }
 
 export interface UpdateStoryData {
@@ -58,6 +60,7 @@ export interface UpdateStoryData {
   points_reward?: number;
   tags?: string[];
   illustrations?: string[];
+  images?: StoryImage[];
 }
 
 class StoriesService {

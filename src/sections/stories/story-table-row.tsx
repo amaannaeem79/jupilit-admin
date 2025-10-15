@@ -138,6 +138,22 @@ export function StoryTableRow({
 
         <TableCell align="center">{row.estimated_reading_time_minutes} min</TableCell>
 
+        <TableCell align="center">
+          {row.images && row.images.length > 0 ? (
+            <Chip
+              icon={<Iconify icon="solar:eye-bold" width={16} />}
+              label={row.images.length}
+              size="small"
+              color="primary"
+              variant="outlined"
+            />
+          ) : (
+            <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+              -
+            </Typography>
+          )}
+        </TableCell>
+
         <TableCell align="center">{row.views}</TableCell>
 
         <TableCell align="center">{row.likes}</TableCell>
