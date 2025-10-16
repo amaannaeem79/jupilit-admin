@@ -1,4 +1,10 @@
-export type { Story, StoryListItem, StoryStatistics, StoryImage } from 'src/shared/backend-types';
+export type {
+  Story,
+  StoryListItem,
+  StoryStatistics,
+  StoryImage,
+  StoryQuiz,
+} from 'src/shared/backend-types';
 
 export {
   StoryCategory,
@@ -6,6 +12,7 @@ export {
   StoryAccessLevel,
   AgeGroup,
   ImagePosition,
+  CorrectAnswer,
 } from 'src/shared/backend-types';
 
 // Frontend-specific story filter types

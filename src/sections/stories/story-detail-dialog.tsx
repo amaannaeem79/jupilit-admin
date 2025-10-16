@@ -12,6 +12,8 @@ import {
   Divider,
 } from '@mui/material';
 
+import { StoryQuizView } from './story-quiz-view';
+
 interface StoryDetailDialogProps {
   open: boolean;
   story: Story | null;
@@ -260,6 +262,14 @@ export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailD
                   ))}
               </Box>
             </Box>
+          </>
+        )}
+
+        {/* Quiz Questions - Only for Premium stories */}
+        {story.access_level === 'premium' && story.quizzes && story.quizzes.length > 0 && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <StoryQuizView quizzes={story.quizzes} />
           </>
         )}
 

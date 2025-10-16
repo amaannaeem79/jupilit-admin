@@ -72,6 +72,13 @@ export enum ImagePosition {
   FULL = 'full',
 }
 
+export enum CorrectAnswer {
+  A = 'A',
+  B = 'B',
+  C = 'C',
+  D = 'D',
+}
+
 // ============================================
 // USER INTERFACES - Synced from Backend
 // ============================================
@@ -187,6 +194,22 @@ export interface StoryImage {
   updated_at?: Date;
 }
 
+export interface StoryQuiz {
+  id?: string;
+  story_id?: string;
+  question: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_answer: CorrectAnswer;
+  display_order?: number;
+  points_reward?: number;
+  explanation?: string;
+  created_at?: Date;
+  updated_at?: Date;
+}
+
 export interface Story {
   id: string;
   title: string;
@@ -209,6 +232,7 @@ export interface Story {
   tags: string[] | null;
   illustrations: string[] | null;
   images?: StoryImage[];
+  quizzes?: StoryQuiz[];
   created_at: Date;
   updated_at: Date;
 }
@@ -230,6 +254,7 @@ export interface StoryListItem {
   views: number;
   likes: number;
   images?: StoryImage[];
+  quizzes?: StoryQuiz[];
   created_at: Date;
 }
 

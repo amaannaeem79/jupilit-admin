@@ -1,5 +1,5 @@
 /* eslint-disable perfectionist/sort-imports */
-import type { Story, StoryImage } from 'src/types/story.types';
+import type { Story, StoryImage, StoryQuiz } from 'src/types/story.types';
 import type { CreateStoryData, UpdateStoryData } from 'src/services/stories.service';
 
 import { useState, useEffect } from 'react';
@@ -27,6 +27,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 import { storiesService } from 'src/services/stories.service';
 import { AgeGroup, StoryCategory, StoryStatus, StoryAccessLevel } from 'src/types/story.types';
 import { StoryImagesManager } from './story-images-manager';
+import { StoryQuizManager } from './story-quiz-manager';
 /* eslint-enable perfectionist/sort-imports */
 
 // ----------------------------------------------------------------------
@@ -66,6 +67,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const [error, setError] = useState<string | null>(null);
   const [wordCount, setWordCount] = useState(0);
   const [images, setImages] = useState<StoryImage[]>([]);
+  const [quizzes, setQuizzes] = useState<StoryQuiz[]>([]);
 
   const isEdit = !!story;
 
@@ -92,6 +94,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   });
 
   const contentValue = watch('content');
+  const accessLevelValue = watch('access_level');
 
   useEffect(() => {
     if (open) {
@@ -109,6 +112,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           points_reward: story.points_reward,
         });
         setImages(story.images || []);
+        setQuizzes(story.quizzes || []);
       } else {
         reset({
           title: '',
@@ -123,6 +127,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           points_reward: 10,
         });
         setImages([]);
+        setQuizzes([]);
       }
     }
   }, [open, story, reset]);
@@ -151,6 +156,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         status: data.status as StoryStatus,
         points_reward: data.points_reward || undefined,
         images: images.length > 0 ? images : undefined,
+        quizzes: data.access_level === 'premium' && quizzes.length > 0 ? quizzes : undefined,
       };
 
       if (isEdit && story) {
@@ -171,6 +177,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     setError(null);
     setWordCount(0);
     setImages([]);
+    setQuizzes([]);
     onClose();
   };
 
@@ -299,6 +306,11 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
 
             {/* Story Images Manager */}
             <StoryImagesManager images={images} onChange={setImages} />
+
+            {/* Quiz Manager - Only show for Premium stories */}
+            {accessLevelValue === 'premium' && (
+              <StoryQuizManager quizzes={quizzes} onChange={setQuizzes} />
+            )}
 
             <Box sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
               <Typography variant="caption" color="text.secondary">
