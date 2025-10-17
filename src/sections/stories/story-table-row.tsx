@@ -49,6 +49,13 @@ export function StoryTableRow({
     setOpenPopover(null);
   };
 
+  // Helper to strip HTML tags for fallback display
+  const stripHtml = (html: string): string => {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active':
@@ -89,17 +96,26 @@ export function StoryTableRow({
         <TableCell component="th" scope="row">
           <Box gap={2} display="flex" alignItems="center">
             <Avatar
-              alt={row.title}
+              alt={stripHtml(row.title)}
               src={row.cover_image || undefined}
               variant="rounded"
               sx={{ width: 48, height: 48 }}
             >
-              {row.title.charAt(0)}
+              {stripHtml(row.title).charAt(0)}
             </Avatar>
             <Box>
-              <Typography variant="subtitle2" noWrap sx={{ maxWidth: 300 }}>
-                {row.title}
-              </Typography>
+              <Typography
+                variant="subtitle2"
+                noWrap
+                sx={{
+                  maxWidth: 300,
+                  '& p': { margin: 0, display: 'inline' },
+                  '& strong': { fontWeight: 600 },
+                  '& em': { fontStyle: 'italic' },
+                }}
+                component="div"
+                dangerouslySetInnerHTML={{ __html: row.title }}
+              />
               {row.author && (
                 <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
                   by {row.author}

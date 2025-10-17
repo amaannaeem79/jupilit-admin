@@ -24,8 +24,15 @@ interface StoryDetailDialogProps {
 export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailDialogProps) {
   if (!story) return null;
 
+  // Helper function to strip HTML tags for word count
+  const stripHtml = (html: string): string => {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+  };
+
   const wordCount = story.content
-    ? story.content
+    ? stripHtml(story.content)
         .trim()
         .split(/\s+/)
         .filter((word) => word.length > 0).length
@@ -42,9 +49,12 @@ export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailD
       }}
     >
       <DialogTitle sx={{ pb: 2 }}>
-        <Typography variant="h5" component="div" fontWeight={600}>
-          {story.title}
-        </Typography>
+        <Typography
+          variant="h5"
+          component="div"
+          fontWeight={600}
+          dangerouslySetInnerHTML={{ __html: story.title }}
+        />
         <Box sx={{ display: 'flex', gap: 1, mt: 1.5, flexWrap: 'wrap' }}>
           <Chip
             label={story.status}
@@ -104,18 +114,36 @@ export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailD
               overflow: 'auto',
               border: '1px solid',
               borderColor: 'divider',
+              '& p': {
+                marginBottom: 1,
+              },
+              '& h1, & h2, & h3': {
+                fontWeight: 600,
+                marginTop: 2,
+                marginBottom: 1,
+              },
+              '& ul, & ol': {
+                paddingLeft: 3,
+                marginBottom: 1,
+              },
+              '& blockquote': {
+                borderLeft: '4px solid',
+                borderColor: 'divider',
+                paddingLeft: 2,
+                marginLeft: 0,
+                fontStyle: 'italic',
+              },
             }}
           >
             <Typography
               variant="body2"
+              component="div"
               sx={{
-                whiteSpace: 'pre-wrap',
                 lineHeight: 1.8,
                 fontFamily: 'Georgia, serif',
               }}
-            >
-              {story.content}
-            </Typography>
+              dangerouslySetInnerHTML={{ __html: story.content }}
+            />
           </Box>
         </Box>
 

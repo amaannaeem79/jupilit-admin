@@ -26,6 +26,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 
 import { storiesService } from 'src/services/stories.service';
 import { AgeGroup, StoryCategory, StoryStatus, StoryAccessLevel } from 'src/types/story.types';
+import { RichTextEditor } from 'src/components/rich-text-editor';
 import { StoryImagesManager } from './story-images-manager';
 import { StoryQuizManager } from './story-quiz-manager';
 /* eslint-enable perfectionist/sort-imports */
@@ -76,6 +77,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: yupResolver(storySchema) as any,
@@ -93,8 +95,12 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     },
   });
 
+  const titleValue = watch('title');
   const contentValue = watch('content');
+  const categoryValue = watch('category');
+  const ageGroupValue = watch('age_group');
   const accessLevelValue = watch('access_level');
+  const statusValue = watch('status');
 
   useEffect(() => {
     if (open) {
@@ -131,9 +137,21 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
       }
     }
   }, [open, story, reset]);
+
+  // Helper function to strip HTML tags for word count
+  const stripHtml = (html: string): string => {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+  };
+
   useEffect(() => {
     if (contentValue) {
-      const words = contentValue.trim().split(/\s+/);
+      const plainText = stripHtml(contentValue);
+      const words = plainText
+        .trim()
+        .split(/\s+/)
+        .filter((word) => word.length > 0);
       setWordCount(words.length);
     } else {
       setWordCount(0);
@@ -143,6 +161,32 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const onSubmit = async (data: FormData) => {
     try {
       setError(null);
+
+      // Clean images: remove backend-generated fields
+      const cleanedImages = images.map((img) => ({
+        id: img.id,
+        image_url: img.image_url,
+        page_number: img.page_number,
+        position: img.position,
+        display_order: img.display_order,
+        alt_text: img.alt_text,
+        caption: img.caption,
+        width_percentage: img.width_percentage,
+      }));
+
+      // Clean quizzes: remove backend-generated fields
+      const cleanedQuizzes = quizzes.map((quiz) => ({
+        id: quiz.id,
+        question: quiz.question,
+        option_a: quiz.option_a,
+        option_b: quiz.option_b,
+        option_c: quiz.option_c,
+        option_d: quiz.option_d,
+        correct_answer: quiz.correct_answer,
+        display_order: quiz.display_order,
+        points_reward: quiz.points_reward,
+        explanation: quiz.explanation,
+      }));
 
       const payload = {
         title: data.title,
@@ -155,8 +199,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         access_level: data.access_level as StoryAccessLevel,
         status: data.status as StoryStatus,
         points_reward: data.points_reward || undefined,
-        images: images.length > 0 ? images : undefined,
-        quizzes: data.access_level === 'premium' && quizzes.length > 0 ? quizzes : undefined,
+        images: cleanedImages.length > 0 ? cleanedImages : undefined,
+        quizzes:
+          data.access_level === 'premium' && cleanedQuizzes.length > 0 ? cleanedQuizzes : undefined,
       };
 
       if (isEdit && story) {
@@ -194,27 +239,34 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           )}
 
           <Stack spacing={3}>
-            <TextField
-              {...register('title')}
+            <RichTextEditor
+              value={titleValue}
+              onChange={(value) => setValue('title', value, { shouldValidate: true })}
               label="Title"
-              fullWidth
+              placeholder="Enter story title..."
               required
               error={!!errors.title}
               helperText={errors.title?.message}
+              height={80}
+              toolbar="simple"
+              maxLength={200}
+              showCharCount
             />
 
-            <TextField
-              {...register('content')}
+            <RichTextEditor
+              value={contentValue}
+              onChange={(value) => setValue('content', value, { shouldValidate: true })}
               label="Story Content"
-              fullWidth
+              placeholder="Write your story here..."
               required
-              multiline
-              rows={12}
               error={!!errors.content}
               helperText={
                 errors.content?.message ||
                 `${wordCount} words (${1000 - wordCount} remaining, max 1000 words)`
               }
+              height={400}
+              toolbar="full"
+              showCharCount
             />
 
             <TextField
@@ -248,7 +300,11 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <FormControl fullWidth required error={!!errors.category}>
                 <InputLabel>Category</InputLabel>
-                <Select {...register('category')} label="Category" defaultValue="adventure">
+                <Select
+                  {...register('category')}
+                  label="Category"
+                  value={categoryValue || 'adventure'}
+                >
                   <MenuItem value="adventure">Adventure</MenuItem>
                   <MenuItem value="fantasy">Fantasy</MenuItem>
                   <MenuItem value="science">Science</MenuItem>
@@ -263,7 +319,11 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
 
               <FormControl fullWidth required error={!!errors.age_group}>
                 <InputLabel>Age Group</InputLabel>
-                <Select {...register('age_group')} label="Age Group" defaultValue="9-12">
+                <Select
+                  {...register('age_group')}
+                  label="Age Group"
+                  value={ageGroupValue || '9-12'}
+                >
                   <MenuItem value="7-8">7-8 years</MenuItem>
                   <MenuItem value="9-12">9-12 years</MenuItem>
                   <MenuItem value="13-15">13-15 years</MenuItem>
@@ -275,7 +335,11 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <FormControl fullWidth required error={!!errors.access_level}>
                 <InputLabel>Access Level</InputLabel>
-                <Select {...register('access_level')} label="Access Level" defaultValue="free">
+                <Select
+                  {...register('access_level')}
+                  label="Access Level"
+                  value={accessLevelValue || 'free'}
+                >
                   <MenuItem value="free">Free</MenuItem>
                   <MenuItem value="premium">Premium</MenuItem>
                 </Select>
@@ -286,7 +350,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
 
               <FormControl fullWidth required error={!!errors.status}>
                 <InputLabel>Status</InputLabel>
-                <Select {...register('status')} label="Status" defaultValue="draft">
+                <Select {...register('status')} label="Status" value={statusValue || 'draft'}>
                   <MenuItem value="draft">Draft</MenuItem>
                   <MenuItem value="active">Active</MenuItem>
                   <MenuItem value="inactive">Inactive</MenuItem>
