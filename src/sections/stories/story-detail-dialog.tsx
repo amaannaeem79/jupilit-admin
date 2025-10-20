@@ -293,8 +293,8 @@ export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailD
           </>
         )}
 
-        {/* Quiz Questions - Only for Premium stories */}
-        {story.access_level === 'premium' && story.quizzes && story.quizzes.length > 0 && (
+        {/* Quiz Questions - Available for all stories (free & premium) */}
+        {story.quizzes && story.quizzes.length > 0 && (
           <>
             <Divider sx={{ my: 2 }} />
             <StoryQuizView quizzes={story.quizzes} />

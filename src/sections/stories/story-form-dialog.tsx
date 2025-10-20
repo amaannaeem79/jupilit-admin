@@ -200,8 +200,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         status: data.status as StoryStatus,
         points_reward: data.points_reward || undefined,
         images: cleanedImages.length > 0 ? cleanedImages : undefined,
-        quizzes:
-          data.access_level === 'premium' && cleanedQuizzes.length > 0 ? cleanedQuizzes : undefined,
+        quizzes: cleanedQuizzes.length > 0 ? cleanedQuizzes : undefined,
       };
 
       if (isEdit && story) {
@@ -371,10 +370,8 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             {/* Story Images Manager */}
             <StoryImagesManager images={images} onChange={setImages} />
 
-            {/* Quiz Manager - Only show for Premium stories */}
-            {accessLevelValue === 'premium' && (
-              <StoryQuizManager quizzes={quizzes} onChange={setQuizzes} />
-            )}
+            {/* Quiz Manager - Available for all stories (free & premium) */}
+            <StoryQuizManager quizzes={quizzes} onChange={setQuizzes} />
 
             <Box sx={{ p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
               <Typography variant="caption" color="text.secondary">
