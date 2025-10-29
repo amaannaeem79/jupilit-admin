@@ -38,6 +38,7 @@ const resources = {
       'nav.dashboard': 'Dashboard',
       'nav.users': 'Users',
       'nav.stories': 'Stories',
+      'nav.achievements': 'Achievements',
       'nav.announcements': 'Announcements',
       'nav.notifications': 'Notifications',
       'nav.settings': 'Settings',

@@ -26,6 +26,12 @@ export const AnnouncementDetailPage = lazy(
 );
 export const UsersManagementPage = lazy(() => import('src/pages/users/users'));
 export const NotificationsPage = lazy(() => import('src/pages/notifications/notifications'));
+export const AchievementsListPage = lazy(
+  () => import('src/pages/achievements/achievements-list-page')
+);
+export const AchievementFormPage = lazy(
+  () => import('src/pages/achievements/achievement-form-page')
+);
 
 const renderFallback = () => (
   <Box
@@ -61,6 +67,9 @@ export const routesSection: RouteObject[] = [
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'stories', element: <StoriesPage /> },
+      { path: 'achievements', element: <AchievementsListPage /> },
+      { path: 'achievements/new', element: <AchievementFormPage /> },
+      { path: 'achievements/:id/edit', element: <AchievementFormPage /> },
       { path: 'announcements', element: <AnnouncementsPage /> },
       { path: 'announcements/:id', element: <AnnouncementDetailPage /> },
       { path: 'users', element: <UsersManagementPage /> },

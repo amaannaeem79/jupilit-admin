@@ -34,6 +34,11 @@ export const useNavData = () => {
       icon: icon('ic-blog'),
     },
     {
+      title: t('nav.achievements'),
+      path: '/achievements',
+      icon: icon('ic-lock'),
+    },
+    {
       title: t('nav.announcements'),
       path: '/announcements',
       icon: icon('ic-disabled'),
