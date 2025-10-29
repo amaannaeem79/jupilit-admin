@@ -1,5 +1,5 @@
 import { toast } from 'react-hot-toast';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import { Save, ArrowBack } from '@mui/icons-material';
@@ -35,11 +35,11 @@ export default function AchievementFormPage() {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<CreateAchievementRequest>({
     type: AchievementType.STREAK,
-    title: '',
-    description: '',
+    year: new Date().getFullYear(),
     threshold: 1,
     locked_badge_url: '',
     unlocked_badge_url: '',
+    shield_badge_url: '',
     display_order: 0,
     points_reward: 0,
     is_active: true,
@@ -47,8 +47,15 @@ export default function AchievementFormPage() {
 
   const [lockedBadgeFile, setLockedBadgeFile] = useState<File | null>(null);
   const [unlockedBadgeFile, setUnlockedBadgeFile] = useState<File | null>(null);
+  const [shieldBadgeFile, setShieldBadgeFile] = useState<File | null>(null);
   const [lockedBadgePreview, setLockedBadgePreview] = useState<string>('');
   const [unlockedBadgePreview, setUnlockedBadgePreview] = useState<string>('');
+  const [shieldBadgePreview, setShieldBadgePreview] = useState<string>('');
+
+  // Refs to reset file inputs
+  const lockedBadgeInputRef = useRef<HTMLInputElement>(null);
+  const unlockedBadgeInputRef = useRef<HTMLInputElement>(null);
+  const shieldBadgeInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isEdit && id) {
@@ -62,17 +69,18 @@ export default function AchievementFormPage() {
       const achievement = await achievementsService.getAchievementById(achievementId);
       setFormData({
         type: achievement.type,
-        title: achievement.title,
-        description: achievement.description,
+        year: achievement.year,
         threshold: achievement.threshold,
         locked_badge_url: achievement.locked_badge_url,
         unlocked_badge_url: achievement.unlocked_badge_url,
+        shield_badge_url: achievement.shield_badge_url,
         display_order: achievement.display_order,
         points_reward: achievement.points_reward,
         is_active: achievement.is_active,
       });
       setLockedBadgePreview(achievement.locked_badge_url || '');
       setUnlockedBadgePreview(achievement.unlocked_badge_url || '');
+      setShieldBadgePreview(achievement.shield_badge_url || '');
     } catch (error) {
       toast.error('Failed to load achievement');
       console.error(error);
@@ -106,6 +114,48 @@ export default function AchievementFormPage() {
         setUnlockedBadgePreview(reader.result as string);
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleShieldBadgeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setShieldBadgeFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setShieldBadgePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveLockedBadge = () => {
+    setLockedBadgeFile(null);
+    setLockedBadgePreview('');
+    setFormData((prev) => ({ ...prev, locked_badge_url: '' }));
+    // Reset the file input so the same file can be selected again
+    if (lockedBadgeInputRef.current) {
+      lockedBadgeInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveUnlockedBadge = () => {
+    setUnlockedBadgeFile(null);
+    setUnlockedBadgePreview('');
+    setFormData((prev) => ({ ...prev, unlocked_badge_url: '' }));
+    // Reset the file input so the same file can be selected again
+    if (unlockedBadgeInputRef.current) {
+      unlockedBadgeInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveShieldBadge = () => {
+    setShieldBadgeFile(null);
+    setShieldBadgePreview('');
+    setFormData((prev) => ({ ...prev, shield_badge_url: '' }));
+    // Reset the file input so the same file can be selected again
+    if (shieldBadgeInputRef.current) {
+      shieldBadgeInputRef.current.value = '';
     }
   };
 
@@ -148,6 +198,17 @@ export default function AchievementFormPage() {
         // Update the achievement with the signed URL
         await achievementsService.updateAchievement(achievementId, {
           unlocked_badge_url: result.signedUrl,
+        });
+      }
+
+      if (shieldBadgeFile && achievementId) {
+        toast.loading('Uploading shield badge...', { id: 'shield-upload' });
+        const result = await achievementsService.uploadShieldBadge(achievementId, shieldBadgeFile);
+        toast.success('Shield badge uploaded', { id: 'shield-upload' });
+
+        // Update the achievement with the signed URL
+        await achievementsService.updateAchievement(achievementId, {
+          shield_badge_url: result.signedUrl,
         });
       }
 
@@ -214,6 +275,20 @@ export default function AchievementFormPage() {
                 </FormControl>
               </Box>
 
+              {/* Year */}
+              <Box>
+                <TextField
+                  fullWidth
+                  required
+                  type="number"
+                  label="Year"
+                  value={formData.year}
+                  onChange={(e) => handleInputChange('year', parseInt(e.target.value))}
+                  helperText="Year for the achievement (e.g., 2024, 2025)"
+                  inputProps={{ min: 2020, max: 2100 }}
+                />
+              </Box>
+
               {/* Threshold */}
               <Box>
                 <TextField
@@ -225,31 +300,6 @@ export default function AchievementFormPage() {
                   onChange={(e) => handleInputChange('threshold', parseInt(e.target.value))}
                   helperText={getThresholdHelperText()}
                   inputProps={{ min: 1 }}
-                />
-              </Box>
-
-              {/* Title */}
-              <Box>
-                <TextField
-                  fullWidth
-                  required
-                  label="Title"
-                  value={formData.title}
-                  onChange={(e) => handleInputChange('title', e.target.value)}
-                  placeholder="e.g., 7 Hari Berturut-turut"
-                />
-              </Box>
-
-              {/* Description */}
-              <Box>
-                <TextField
-                  fullWidth
-                  multiline
-                  rows={3}
-                  label="Description"
-                  value={formData.description}
-                  onChange={(e) => handleInputChange('description', e.target.value)}
-                  placeholder="Optional achievement description"
                 />
               </Box>
 
@@ -287,15 +337,29 @@ export default function AchievementFormPage() {
                   </Typography>
                   <Button variant="outlined" component="label" fullWidth sx={{ mb: 2 }}>
                     Upload Locked Badge
-                    <input type="file" accept="image/*" hidden onChange={handleLockedBadgeChange} />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      ref={lockedBadgeInputRef}
+                      onChange={handleLockedBadgeChange}
+                    />
                   </Button>
                   {lockedBadgePreview && (
-                    <Box display="flex" justifyContent="center">
+                    <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
                       <Avatar
                         src={lockedBadgePreview}
                         alt="Locked Badge"
                         sx={{ width: 100, height: 100 }}
                       />
+                      <Button
+                        variant="outlined"
+                        color="error"
+                        size="small"
+                        onClick={handleRemoveLockedBadge}
+                      >
+                        Remove
+                      </Button>
                     </Box>
                   )}
                 </Paper>
@@ -313,16 +377,61 @@ export default function AchievementFormPage() {
                       type="file"
                       accept="image/*"
                       hidden
+                      ref={unlockedBadgeInputRef}
                       onChange={handleUnlockedBadgeChange}
                     />
                   </Button>
                   {unlockedBadgePreview && (
-                    <Box display="flex" justifyContent="center">
+                    <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
                       <Avatar
                         src={unlockedBadgePreview}
                         alt="Unlocked Badge"
                         sx={{ width: 100, height: 100 }}
                       />
+                      <Button
+                        variant="outlined"
+                        color="error"
+                        size="small"
+                        onClick={handleRemoveUnlockedBadge}
+                      >
+                        Remove
+                      </Button>
+                    </Box>
+                  )}
+                </Paper>
+              </Box>
+
+              {/* Shield Badge */}
+              <Box>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="subtitle2" gutterBottom>
+                    Shield Badge (Achievement Display)
+                  </Typography>
+                  <Button variant="outlined" component="label" fullWidth sx={{ mb: 2 }}>
+                    Upload Shield Badge
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      ref={shieldBadgeInputRef}
+                      onChange={handleShieldBadgeChange}
+                    />
+                  </Button>
+                  {shieldBadgePreview && (
+                    <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
+                      <Avatar
+                        src={shieldBadgePreview}
+                        alt="Shield Badge"
+                        sx={{ width: 100, height: 100 }}
+                      />
+                      <Button
+                        variant="outlined"
+                        color="error"
+                        size="small"
+                        onClick={handleRemoveShieldBadge}
+                      >
+                        Remove
+                      </Button>
                     </Box>
                   )}
                 </Paper>

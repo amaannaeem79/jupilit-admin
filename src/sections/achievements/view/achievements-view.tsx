@@ -164,7 +164,10 @@ export default function AchievementsView() {
 
   // Filter achievements
   const filteredAchievements = achievements.filter((achievement) => {
-    const matchesName = achievement.title.toLowerCase().includes(filterName.toLowerCase());
+    const matchesName =
+      achievement.type.toLowerCase().includes(filterName.toLowerCase()) ||
+      achievement.year.toString().includes(filterName) ||
+      achievement.threshold.toString().includes(filterName);
     const matchesType = !filterType || achievement.type === filterType;
     return matchesName && matchesType;
   });
@@ -235,7 +238,7 @@ export default function AchievementsView() {
                 onSelectAllRows={handleSelectAllClick}
                 headLabel={[
                   { id: 'type', label: 'Type', width: '150px' },
-                  { id: 'title', label: 'Title & Description', minWidth: '250px' },
+                  { id: 'year', label: 'Year', align: 'center', width: '100px' },
                   { id: 'threshold', label: 'Threshold', align: 'center', width: '120px' },
                   { id: 'locked_badge', label: 'Locked Badge', width: '120px' },
                   { id: 'unlocked_badge', label: 'Unlocked Badge', width: '120px' },

@@ -7,11 +7,11 @@ export enum AchievementType {
 export interface Achievement {
   id: string;
   type: AchievementType;
-  title: string;
-  description: string;
+  year: number;
   threshold: number;
   locked_badge_url: string;
   unlocked_badge_url: string;
+  shield_badge_url: string;
   display_order: number;
   points_reward: number;
   is_active: boolean;
@@ -21,11 +21,11 @@ export interface Achievement {
 
 export interface CreateAchievementRequest {
   type: AchievementType;
-  title: string;
-  description?: string;
+  year: number;
   threshold: number;
   locked_badge_url?: string;
   unlocked_badge_url?: string;
+  shield_badge_url?: string;
   display_order?: number;
   points_reward?: number;
   is_active?: boolean;
@@ -33,11 +33,11 @@ export interface CreateAchievementRequest {
 
 export interface UpdateAchievementRequest {
   type?: AchievementType;
-  title?: string;
-  description?: string;
+  year?: number;
   threshold?: number;
   locked_badge_url?: string;
   unlocked_badge_url?: string;
+  shield_badge_url?: string;
   display_order?: number;
   points_reward?: number;
   is_active?: boolean;

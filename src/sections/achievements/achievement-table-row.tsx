@@ -79,10 +79,9 @@ export function AchievementTableRow({
         <Chip label={getTypeLabel(row.type)} color={getTypeColor(row.type) as any} size="small" />
       </TableCell>
 
-      <TableCell>
-        <Typography variant="subtitle2">{row.title}</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 400 }}>
-          {row.description}
+      <TableCell align="center">
+        <Typography variant="body2" fontWeight={600}>
+          {row.year}
         </Typography>
       </TableCell>
 

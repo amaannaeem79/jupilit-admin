@@ -116,10 +116,37 @@ export const achievementsService = {
     }
   },
 
+  // Upload shield badge image
+  async uploadShieldBadge(
+    achievementId: string,
+    file: File
+  ): Promise<{ signedUrl: string; s3Key: string }> {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response: any = await apiService.post(
+        `/achievements/${achievementId}/upload/shield-badge`,
+        formData,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        }
+      );
+
+      return {
+        signedUrl: response.data.signedUrl,
+        s3Key: response.data.s3Key,
+      };
+    } catch (error) {
+      console.error('Error uploading shield badge:', error);
+      throw error;
+    }
+  },
+
   // Legacy method - kept for backward compatibility
   async uploadBadgeImage(file: File): Promise<string> {
     console.warn(
-      'uploadBadgeImage is deprecated. Use uploadLockedBadge or uploadUnlockedBadge instead'
+      'uploadBadgeImage is deprecated. Use uploadLockedBadge, uploadUnlockedBadge, or uploadShieldBadge instead'
     );
     return `https://placeholder.com/${file.name}`;
   },
