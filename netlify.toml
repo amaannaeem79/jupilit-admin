@@ -3,13 +3,14 @@
   command = "npm run build"
   publish = "dist"
 
+# IMPORTANT: API and Socket.IO proxies must come BEFORE the SPA fallback
+
 # Proxy API requests to your EC2 backend
 [[redirects]]
   from = "/api/*"
   to = "http://52.42.25.91/api/:splat"
   status = 200
   force = true
-  headers = {X-From = "Netlify"}
 
 # Proxy Socket.IO requests
 [[redirects]]
@@ -18,7 +19,7 @@
   status = 200
   force = true
 
-# SPA fallback - serve index.html for all routes
+# SPA fallback - serve index.html for all routes (must be LAST)
 [[redirects]]
   from = "/*"
   to = "/index.html"
