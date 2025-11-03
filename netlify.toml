@@ -8,14 +8,14 @@
 # Proxy API requests to your EC2 backend
 [[redirects]]
   from = "/api/*"
-  to = "http://52.42.25.91/api/:splat"
+  to = "http://54.244.131.109/api/:splat"
   status = 200
   force = true
 
 # Proxy Socket.IO requests
 [[redirects]]
   from = "/socket.io/*"
-  to = "http://52.42.25.91/socket.io/:splat"
+  to = "http://54.244.131.109/socket.io/:splat"
   status = 200
   force = true
 
