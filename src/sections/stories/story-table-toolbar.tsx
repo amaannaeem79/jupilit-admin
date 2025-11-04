@@ -34,8 +34,7 @@ export function StoryTableToolbar({
   onResetFilters,
   onBulkDelete,
 }: StoryTableToolbarProps) {
-  const hasActiveFilters =
-    filters.category || filters.ageGroup || filters.accessLevel || filters.status;
+  const hasActiveFilters = filters.ageGroup || filters.accessLevel || filters.status;
 
   return (
     <Stack
@@ -66,25 +65,6 @@ export function StoryTableToolbar({
                 ),
               }}
             />
-
-            <FormControl size="medium" sx={{ minWidth: 150 }}>
-              <InputLabel>Category</InputLabel>
-              <Select
-                value={filters.category}
-                onChange={(e) => onFilterChange('category', e.target.value)}
-                input={<OutlinedInput label="Category" />}
-              >
-                <MenuItem value="">All Categories</MenuItem>
-                <MenuItem value="adventure">Adventure</MenuItem>
-                <MenuItem value="fantasy">Fantasy</MenuItem>
-                <MenuItem value="science">Science</MenuItem>
-                <MenuItem value="history">History</MenuItem>
-                <MenuItem value="fairy_tale">Fairy Tale</MenuItem>
-                <MenuItem value="mystery">Mystery</MenuItem>
-                <MenuItem value="comedy">Comedy</MenuItem>
-                <MenuItem value="educational">Educational</MenuItem>
-              </Select>
-            </FormControl>
 
             <FormControl size="medium" sx={{ minWidth: 150 }}>
               <InputLabel>Age Group</InputLabel>

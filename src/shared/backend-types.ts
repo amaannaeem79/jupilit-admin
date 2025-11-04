@@ -217,7 +217,6 @@ export interface Story {
   summary: string | null;
   cover_image: string | null;
   author: string | null;
-  category: StoryCategory;
   age_group: AgeGroup;
   access_level: StoryAccessLevel;
   status: StoryStatus;
@@ -243,7 +242,6 @@ export interface StoryListItem {
   summary: string | null;
   cover_image: string | null;
   author: string | null;
-  category: StoryCategory;
   age_group: AgeGroup;
   access_level: StoryAccessLevel;
   status: StoryStatus;
@@ -265,9 +263,6 @@ export interface StoryStatistics {
   draft: number;
   free: number;
   premium: number;
-  byCategory: {
-    [key in StoryCategory]: number;
-  };
   byAgeGroup: {
     '7-8': number;
     '9-12': number;

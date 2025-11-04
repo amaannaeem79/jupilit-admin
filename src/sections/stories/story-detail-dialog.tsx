@@ -67,7 +67,6 @@ export function StoryDetailDialog({ open, story, onClose, onEdit }: StoryDetailD
             }
             size="small"
           />
-          <Chip label={story.category} color="primary" variant="outlined" size="small" />
           <Chip label={story.age_group} color="secondary" variant="outlined" size="small" />
           <Chip
             label={story.access_level === 'free' ? 'Free' : 'Premium'}

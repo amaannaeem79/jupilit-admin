@@ -1,6 +1,7 @@
 import type { StoryImage } from 'src/types/story.types';
 
 import { useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -16,7 +17,10 @@ import FormControl from '@mui/material/FormControl';
 import CardContent from '@mui/material/CardContent';
 import FormHelperText from '@mui/material/FormHelperText';
 
+import { storiesService } from 'src/services/stories.service';
+
 import { Iconify } from 'src/components/iconify';
+import { ImageUpload } from 'src/components/image-upload';
 
 import { ImagePosition } from 'src/types/story.types';
 
@@ -26,9 +30,15 @@ type StoryImagesManagerProps = {
   images: StoryImage[];
   onChange: (images: StoryImage[]) => void;
   maxPages?: number;
+  storyId?: string; // Optional: if provided, enables S3 upload
 };
 
-export function StoryImagesManager({ images, onChange, maxPages = 10 }: StoryImagesManagerProps) {
+export function StoryImagesManager({
+  images,
+  onChange,
+  maxPages = 10,
+  storyId,
+}: StoryImagesManagerProps) {
   const [newImage, setNewImage] = useState<Partial<StoryImage>>({
     image_url: '',
     page_number: 1,
@@ -38,31 +48,73 @@ export function StoryImagesManager({ images, onChange, maxPages = 10 }: StoryIma
     caption: '',
     width_percentage: 100,
   });
+  const [uploadingImageFile, setUploadingImageFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
-  const handleAddImage = () => {
+  const handleAddImage = async () => {
     if (newImage.image_url && newImage.page_number && newImage.position) {
-      const imageToAdd: StoryImage = {
-        image_url: newImage.image_url,
-        page_number: newImage.page_number,
-        position: newImage.position,
-        display_order: newImage.display_order || 0,
-        alt_text: newImage.alt_text || undefined,
-        caption: newImage.caption || undefined,
-        width_percentage: newImage.width_percentage || 100,
-      };
+      // If there's a file to upload and storyId is available, upload it first
+      if (uploadingImageFile && storyId) {
+        try {
+          setIsUploading(true);
+          const result = await storiesService.uploadStoryImage(storyId, uploadingImageFile);
 
-      onChange([...images, imageToAdd]);
+          // Use the uploaded URL
+          const imageToAdd: StoryImage = {
+            image_url: result.signedUrl,
+            page_number: newImage.page_number,
+            position: newImage.position,
+            display_order: newImage.display_order || 0,
+            alt_text: newImage.alt_text || undefined,
+            caption: newImage.caption || undefined,
+            width_percentage: newImage.width_percentage || 100,
+          };
 
-      // Reset form
-      setNewImage({
-        image_url: '',
-        page_number: 1,
-        position: ImagePosition.TOP,
-        display_order: 0,
-        alt_text: '',
-        caption: '',
-        width_percentage: 100,
-      });
+          onChange([...images, imageToAdd]);
+          toast.success('Story image uploaded successfully');
+
+          // Reset form
+          setNewImage({
+            image_url: '',
+            page_number: 1,
+            position: ImagePosition.TOP,
+            display_order: 0,
+            alt_text: '',
+            caption: '',
+            width_percentage: 100,
+          });
+          setUploadingImageFile(null);
+        } catch (error) {
+          console.error('Failed to upload image:', error);
+          toast.error('Failed to upload image');
+        } finally {
+          setIsUploading(false);
+        }
+      } else {
+        // No file upload, just use the URL
+        const imageToAdd: StoryImage = {
+          image_url: newImage.image_url,
+          page_number: newImage.page_number,
+          position: newImage.position,
+          display_order: newImage.display_order || 0,
+          alt_text: newImage.alt_text || undefined,
+          caption: newImage.caption || undefined,
+          width_percentage: newImage.width_percentage || 100,
+        };
+
+        onChange([...images, imageToAdd]);
+
+        // Reset form
+        setNewImage({
+          image_url: '',
+          page_number: 1,
+          position: ImagePosition.TOP,
+          display_order: 0,
+          alt_text: '',
+          caption: '',
+          width_percentage: 100,
+        });
+      }
     }
   };
 
@@ -219,13 +271,25 @@ export function StoryImagesManager({ images, onChange, maxPages = 10 }: StoryIma
           </Typography>
 
           <Stack spacing={2}>
-            <TextField
-              label="Image URL"
+            {/* Image Upload Component */}
+            <ImageUpload
               value={newImage.image_url}
-              onChange={(e) => setNewImage({ ...newImage, image_url: e.target.value })}
-              fullWidth
-              size="small"
-              placeholder="https://example.com/image.jpg"
+              onChange={(url) => setNewImage({ ...newImage, image_url: url })}
+              onFileSelect={(file) => {
+                setUploadingImageFile(file);
+                // If storyId is not available (creating new story), allow URL input
+                if (!storyId) {
+                  toast('Please save the story first, then add images', { icon: 'ℹ️' });
+                }
+              }}
+              label="Story Image"
+              helperText={
+                storyId
+                  ? 'Upload an image or enter a URL'
+                  : 'Save the story first to upload images, or enter an image URL'
+              }
+              showPreview
+              previewSize={120}
             />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -302,11 +366,12 @@ export function StoryImagesManager({ images, onChange, maxPages = 10 }: StoryIma
 
             <Button
               variant="outlined"
-              startIcon={<Iconify icon="solar:check-circle-bold" />}
               onClick={handleAddImage}
-              disabled={!newImage.image_url || !newImage.page_number || !newImage.position}
+              disabled={
+                !newImage.image_url || !newImage.page_number || !newImage.position || isUploading
+              }
             >
-              Add Image
+              {isUploading ? 'Uploading...' : 'Add Image'}
             </Button>
           </Stack>
         </CardContent>

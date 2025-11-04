@@ -72,20 +72,6 @@ export function StoryTableRow({
   const getAccessLevelColor = (accessLevel: string) =>
     accessLevel === 'premium' ? 'warning' : 'info';
 
-  const getCategoryLabel = (category: string) => {
-    const labels: Record<string, string> = {
-      adventure: 'Adventure',
-      fantasy: 'Fantasy',
-      science: 'Science',
-      history: 'History',
-      fairy_tale: 'Fairy Tale',
-      mystery: 'Mystery',
-      comedy: 'Comedy',
-      educational: 'Educational',
-    };
-    return labels[category] || category;
-  };
-
   return (
     <>
       <TableRow hover tabIndex={-1} role="checkbox" selected={selected}>
@@ -123,15 +109,6 @@ export function StoryTableRow({
               )}
             </Box>
           </Box>
-        </TableCell>
-
-        <TableCell>
-          <Chip
-            label={getCategoryLabel(row.category)}
-            size="small"
-            variant="outlined"
-            color="primary"
-          />
         </TableCell>
 
         <TableCell>

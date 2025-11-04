@@ -41,7 +41,6 @@ export function StoriesView() {
   const [filterName, setFilterName] = useState('');
   const [filters, setFilters] = useState<StoryFilters>({
     search: '',
-    category: '',
     ageGroup: '',
     accessLevel: '',
     status: '',
@@ -58,7 +57,6 @@ export function StoriesView() {
         page: page + 1,
         limit: rowsPerPage,
         search: filterName,
-        category: (filters.category as any) || undefined,
         age_group: (filters.ageGroup as any) || undefined,
         access_level: (filters.accessLevel as any) || undefined,
         status: (filters.status as any) || undefined,
@@ -145,7 +143,6 @@ export function StoriesView() {
   const handleResetFilters = () => {
     setFilters({
       search: '',
-      category: '',
       ageGroup: '',
       accessLevel: '',
       status: '',
@@ -268,7 +265,6 @@ export function StoriesView() {
                 onSelectAllRows={handleSelectAllRows}
                 headLabel={[
                   { id: 'title', label: 'Story' },
-                  { id: 'category', label: 'Category' },
                   { id: 'age_group', label: 'Age Group' },
                   { id: 'access_level', label: 'Access' },
                   { id: 'status', label: 'Status' },

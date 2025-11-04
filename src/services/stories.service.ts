@@ -2,7 +2,6 @@ import type {
   Story,
   StoryListItem,
   StoryStatistics,
-  StoryCategory,
   AgeGroup,
   StoryAccessLevel,
   StoryStatus,
@@ -15,7 +14,6 @@ interface GetStoriesParams {
   page?: number;
   limit?: number;
   search?: string;
-  category?: StoryCategory | '';
   age_group?: AgeGroup | '';
   access_level?: StoryAccessLevel | '';
   status?: StoryStatus | '';
@@ -37,7 +35,6 @@ export interface CreateStoryData {
   summary?: string;
   cover_image?: string;
   author?: string;
-  category: StoryCategory;
   age_group: AgeGroup;
   access_level: StoryAccessLevel;
   status?: StoryStatus;
@@ -53,7 +50,6 @@ export interface UpdateStoryData {
   summary?: string;
   cover_image?: string;
   author?: string;
-  category?: StoryCategory;
   age_group?: AgeGroup;
   access_level?: StoryAccessLevel;
   status?: StoryStatus;
@@ -99,6 +95,48 @@ class StoriesService {
 
   async getStatistics(): Promise<StoryStatistics> {
     return apiService.get<StoryStatistics>(`${this.basePath}/statistics`);
+  }
+
+  /**
+   * Upload cover image to S3
+   */
+  async uploadCoverImage(
+    storyId: string,
+    file: File
+  ): Promise<{ signedUrl: string; s3Key: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await apiService.post<{ signedUrl: string; s3Key: string }>(
+      `${this.basePath}/${storyId}/upload/cover-image`,
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
+
+    return response;
+  }
+
+  /**
+   * Upload story image to S3
+   */
+  async uploadStoryImage(
+    storyId: string,
+    file: File
+  ): Promise<{ signedUrl: string; s3Key: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await apiService.post<{ signedUrl: string; s3Key: string }>(
+      `${this.basePath}/${storyId}/upload/story-image`,
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
+
+    return response;
   }
 }
 

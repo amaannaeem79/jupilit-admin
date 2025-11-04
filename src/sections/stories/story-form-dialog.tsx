@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as Yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { toast } from 'react-hot-toast';
 
 import LoadingButton from '@mui/lab/LoadingButton';
 import Box from '@mui/material/Box';
@@ -25,8 +26,9 @@ import DialogContent from '@mui/material/DialogContent';
 import FormHelperText from '@mui/material/FormHelperText';
 
 import { storiesService } from 'src/services/stories.service';
-import { AgeGroup, StoryCategory, StoryStatus, StoryAccessLevel } from 'src/types/story.types';
+import { AgeGroup, StoryStatus, StoryAccessLevel } from 'src/types/story.types';
 import { RichTextEditor } from 'src/components/rich-text-editor';
+import { ImageUpload } from 'src/components/image-upload';
 import { StoryImagesManager } from './story-images-manager';
 import { StoryQuizManager } from './story-quiz-manager';
 /* eslint-enable perfectionist/sort-imports */
@@ -48,7 +50,6 @@ const storySchema = Yup.object().shape({
   summary: Yup.string().max(500).optional(),
   cover_image: Yup.string().url('Must be a valid URL').optional(),
   author: Yup.string().max(100).optional(),
-  category: Yup.string().required('Category is required'),
   age_group: Yup.string().required('Age group is required'),
   access_level: Yup.string().required('Access level is required'),
   status: Yup.string().required('Status is required'),
@@ -69,6 +70,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const [wordCount, setWordCount] = useState(0);
   const [images, setImages] = useState<StoryImage[]>([]);
   const [quizzes, setQuizzes] = useState<StoryQuiz[]>([]);
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
 
   const isEdit = !!story;
 
@@ -87,7 +89,6 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
       summary: '',
       cover_image: '',
       author: '',
-      category: 'adventure',
       age_group: '9-12',
       access_level: 'free',
       status: 'draft',
@@ -97,7 +98,6 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
 
   const titleValue = watch('title');
   const contentValue = watch('content');
-  const categoryValue = watch('category');
   const ageGroupValue = watch('age_group');
   const accessLevelValue = watch('access_level');
   const statusValue = watch('status');
@@ -111,7 +111,6 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           summary: story.summary || '',
           cover_image: story.cover_image || '',
           author: story.author || '',
-          category: story.category,
           age_group: story.age_group,
           access_level: story.access_level,
           status: story.status,
@@ -119,6 +118,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         });
         setImages(story.images || []);
         setQuizzes(story.quizzes || []);
+        setCoverImageFile(null);
       } else {
         reset({
           title: '',
@@ -126,7 +126,6 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           summary: '',
           cover_image: '',
           author: '',
-          category: 'adventure',
           age_group: '9-12',
           access_level: 'free',
           status: 'draft',
@@ -134,6 +133,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         });
         setImages([]);
         setQuizzes([]);
+        setCoverImageFile(null);
       }
     }
   }, [open, story, reset]);
@@ -194,7 +194,6 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         summary: data.summary || undefined,
         cover_image: data.cover_image || undefined,
         author: data.author || undefined,
-        category: data.category as StoryCategory,
         age_group: data.age_group as AgeGroup,
         access_level: data.access_level as StoryAccessLevel,
         status: data.status as StoryStatus,
@@ -203,12 +202,56 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         quizzes: cleanedQuizzes.length > 0 ? cleanedQuizzes : undefined,
       };
 
+      let storyId = story?.id;
+
       if (isEdit && story) {
         await storiesService.update(story.id, payload);
       } else {
-        await storiesService.create(payload);
+        const created = await storiesService.create(payload);
+        console.log('📦 Created story response:', created);
+        console.log('📦 Type of created:', typeof created);
+        console.log('📦 Keys in created:', Object.keys(created || {}));
+
+        // Handle both wrapped and unwrapped responses
+        const storyData = (created as any).data || created;
+        storyId = storyData?.id;
+        console.log('📌 Extracted storyId:', storyId);
       }
 
+      console.log('📝 Story saved, storyId:', storyId);
+      console.log('📁 coverImageFile:', coverImageFile);
+
+      // Upload cover image to S3 if new file selected
+      if (coverImageFile && storyId) {
+        console.log('⬆️ Starting cover image upload...');
+        toast.loading('Uploading cover image...');
+        try {
+          const result = await storiesService.uploadCoverImage(storyId, coverImageFile);
+          console.log('✅ Cover image uploaded:', result.signedUrl);
+          toast.dismiss();
+          toast.success('Cover image uploaded successfully');
+
+          // Update story with the signed URL
+          await storiesService.update(storyId, {
+            cover_image: result.signedUrl,
+          });
+          console.log('✅ Story updated with cover image URL');
+        } catch (uploadErr: any) {
+          console.error('❌ Failed to upload cover image:', uploadErr);
+          toast.dismiss();
+          toast.error(`Cover image upload failed: ${uploadErr.message}`);
+          setError(`Story saved, but cover image upload failed: ${uploadErr.message}`);
+          // Still call onSuccess to refresh the list, but don't close dialog
+          onSuccess();
+          return;
+        }
+      } else {
+        console.log('ℹ️ Skipping cover image upload - no file or no storyId');
+        if (!coverImageFile) console.log('   Reason: No file selected');
+        if (!storyId) console.log('   Reason: No storyId');
+      }
+
+      toast.success(isEdit ? 'Story updated successfully' : 'Story created successfully');
       onSuccess();
       handleClose();
     } catch (err: any) {
@@ -222,6 +265,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     setWordCount(0);
     setImages([]);
     setQuizzes([]);
+    setCoverImageFile(null);
     onClose();
   };
 
@@ -278,44 +322,30 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
               helperText={errors.summary?.message || 'Brief description of the story'}
             />
 
+            <TextField
+              {...register('author')}
+              label="Author (Optional)"
+              fullWidth
+              error={!!errors.author}
+              helperText={errors.author?.message}
+            />
+
+            {/* Cover Image Upload */}
+            <ImageUpload
+              value={watch('cover_image')}
+              onChange={(url) => setValue('cover_image', url)}
+              onFileSelect={(file) => {
+                console.log('📸 StoryForm: Cover image file selected', file.name);
+                setCoverImageFile(file);
+              }}
+              label="Cover Image (Optional)"
+              helperText="Upload a cover image for the story or leave empty to use first story image"
+              error={!!errors.cover_image}
+              showPreview
+              previewSize={150}
+            />
+
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <TextField
-                {...register('author')}
-                label="Author (Optional)"
-                fullWidth
-                error={!!errors.author}
-                helperText={errors.author?.message}
-              />
-
-              <TextField
-                {...register('cover_image')}
-                label="Cover Image URL (Optional)"
-                fullWidth
-                error={!!errors.cover_image}
-                helperText={errors.cover_image?.message}
-              />
-            </Stack>
-
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <FormControl fullWidth required error={!!errors.category}>
-                <InputLabel>Category</InputLabel>
-                <Select
-                  {...register('category')}
-                  label="Category"
-                  value={categoryValue || 'adventure'}
-                >
-                  <MenuItem value="adventure">Adventure</MenuItem>
-                  <MenuItem value="fantasy">Fantasy</MenuItem>
-                  <MenuItem value="science">Science</MenuItem>
-                  <MenuItem value="history">History</MenuItem>
-                  <MenuItem value="fairy_tale">Fairy Tale</MenuItem>
-                  <MenuItem value="mystery">Mystery</MenuItem>
-                  <MenuItem value="comedy">Comedy</MenuItem>
-                  <MenuItem value="educational">Educational</MenuItem>
-                </Select>
-                {errors.category && <FormHelperText>{errors.category.message}</FormHelperText>}
-              </FormControl>
-
               <FormControl fullWidth required error={!!errors.age_group}>
                 <InputLabel>Age Group</InputLabel>
                 <Select
@@ -329,9 +359,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                 </Select>
                 {errors.age_group && <FormHelperText>{errors.age_group.message}</FormHelperText>}
               </FormControl>
-            </Stack>
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <FormControl fullWidth required error={!!errors.access_level}>
                 <InputLabel>Access Level</InputLabel>
                 <Select
@@ -368,7 +396,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             />
 
             {/* Story Images Manager */}
-            <StoryImagesManager images={images} onChange={setImages} />
+            <StoryImagesManager images={images} onChange={setImages} storyId={story?.id} />
 
             {/* Quiz Manager - Available for all stories (free & premium) */}
             <StoryQuizManager quizzes={quizzes} onChange={setQuizzes} />

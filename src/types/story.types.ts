@@ -18,7 +18,6 @@ export {
 // Frontend-specific story filter types
 export interface StoryFilters {
   search: string;
-  category: string;
   ageGroup: string;
   accessLevel: string;
   status: string;
