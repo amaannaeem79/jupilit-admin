@@ -71,6 +71,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const [images, setImages] = useState<StoryImage[]>([]);
   const [quizzes, setQuizzes] = useState<StoryQuiz[]>([]);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [storyImageFiles, setStoryImageFiles] = useState<Map<number, File>>(new Map());
 
   const isEdit = !!story;
 
@@ -119,6 +120,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         setImages(story.images || []);
         setQuizzes(story.quizzes || []);
         setCoverImageFile(null);
+        setStoryImageFiles(new Map());
       } else {
         reset({
           title: '',
@@ -134,6 +136,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         setImages([]);
         setQuizzes([]);
         setCoverImageFile(null);
+        setStoryImageFiles(new Map());
       }
     }
   }, [open, story, reset]);
@@ -162,17 +165,19 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     try {
       setError(null);
 
-      // Clean images: remove backend-generated fields
-      const cleanedImages = images.map((img) => ({
-        id: img.id,
-        image_url: img.image_url,
-        page_number: img.page_number,
-        position: img.position,
-        display_order: img.display_order,
-        alt_text: img.alt_text,
-        caption: img.caption,
-        width_percentage: img.width_percentage,
-      }));
+      // Clean images: remove backend-generated fields AND filter out pending uploads
+      const cleanedImages = images
+        .filter((img) => !img.image_url.startsWith('pending-upload:'))
+        .map((img) => ({
+          id: img.id,
+          image_url: img.image_url,
+          page_number: img.page_number,
+          position: img.position,
+          display_order: img.display_order,
+          alt_text: img.alt_text,
+          caption: img.caption,
+          width_percentage: img.width_percentage,
+        }));
 
       // Clean quizzes: remove backend-generated fields
       const cleanedQuizzes = quizzes.map((quiz) => ({
@@ -251,12 +256,87 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         if (!storyId) console.log('   Reason: No storyId');
       }
 
+      // Upload story images to S3 if files are selected
+      if (storyImageFiles.size > 0 && storyId) {
+        console.log(`⬆️ Starting ${storyImageFiles.size} story image(s) upload...`);
+        const uploadedImages: StoryImage[] = [];
+        let uploadErrorOccurred = false;
+
+        for (const [index, file] of storyImageFiles.entries()) {
+          try {
+            toast.loading(`Uploading image ${index + 1} of ${storyImageFiles.size}...`);
+            const result = await storiesService.uploadStoryImage(storyId, file);
+
+            // Get the corresponding image metadata from the images array
+            const imageData = images[index];
+
+            // Only add if we have valid image metadata with required fields
+            if (imageData && imageData.page_number && imageData.position) {
+              uploadedImages.push({
+                ...imageData,
+                image_url: result.signedUrl,
+              });
+              console.log(`✅ Story image ${index + 1} uploaded:`, result.signedUrl);
+            } else {
+              console.warn(
+                `⚠️ Skipping image ${index + 1}: Missing required metadata (page_number or position)`
+              );
+              console.log('Image data:', imageData);
+            }
+          } catch (uploadErr: any) {
+            console.error(`❌ Failed to upload story image ${index + 1}:`, uploadErr);
+            uploadErrorOccurred = true;
+            toast.dismiss();
+            toast.error(`Failed to upload image ${index + 1}`);
+          }
+        }
+
+        toast.dismiss();
+
+        if (uploadedImages.length > 0) {
+          // Update story with the uploaded images
+          try {
+            await storiesService.update(storyId, {
+              images: uploadedImages,
+            });
+            toast.success(`${uploadedImages.length} story image(s) uploaded successfully`);
+            console.log(`✅ Story updated with ${uploadedImages.length} uploaded images`);
+          } catch (updateErr: any) {
+            console.error('❌ Failed to update story with images:', updateErr);
+            toast.error('Failed to save uploaded images');
+            uploadErrorOccurred = true;
+          }
+        } else if (storyImageFiles.size > 0) {
+          console.warn('⚠️ Files were uploaded but no valid image metadata found to save');
+          toast.error('Images uploaded but metadata is missing. Please add image details.');
+          uploadErrorOccurred = true;
+        }
+
+        if (uploadErrorOccurred) {
+          setError('Story saved, but some images failed to upload');
+          onSuccess();
+          return;
+        }
+      } else {
+        console.log('ℹ️ Skipping story images upload - no files or no storyId');
+      }
+
       toast.success(isEdit ? 'Story updated successfully' : 'Story created successfully');
       onSuccess();
       handleClose();
     } catch (err: any) {
       setError(err.response?.data?.message || 'An error occurred');
     }
+  };
+
+  // Handle file selection for story images during creation
+  const handleStoryImageFileSelect = (index: number, file: File) => {
+    console.log(`📎 File selected for story image ${index + 1}:`, file.name);
+    setStoryImageFiles((prev) => {
+      const newMap = new Map(prev);
+      newMap.set(index, file);
+      return newMap;
+    });
   };
 
   const handleClose = () => {
@@ -396,7 +476,12 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             />
 
             {/* Story Images Manager */}
-            <StoryImagesManager images={images} onChange={setImages} storyId={story?.id} />
+            <StoryImagesManager
+              images={images}
+              onChange={setImages}
+              storyId={story?.id}
+              onFileSelect={handleStoryImageFileSelect}
+            />
 
             {/* Quiz Manager - Available for all stories (free & premium) */}
             <StoryQuizManager quizzes={quizzes} onChange={setQuizzes} />

@@ -31,6 +31,7 @@ type StoryImagesManagerProps = {
   onChange: (images: StoryImage[]) => void;
   maxPages?: number;
   storyId?: string; // Optional: if provided, enables S3 upload
+  onFileSelect?: (index: number, file: File) => void; // Callback for file selection during creation
 };
 
 export function StoryImagesManager({
@@ -38,6 +39,7 @@ export function StoryImagesManager({
   onChange,
   maxPages = 10,
   storyId,
+  onFileSelect,
 }: StoryImagesManagerProps) {
   const [newImage, setNewImage] = useState<Partial<StoryImage>>({
     image_url: '',
@@ -91,7 +93,7 @@ export function StoryImagesManager({
           setIsUploading(false);
         }
       } else {
-        // No file upload, just use the URL
+        // No storyId - either just add with URL or track file for later upload
         const imageToAdd: StoryImage = {
           image_url: newImage.image_url,
           page_number: newImage.page_number,
@@ -102,7 +104,14 @@ export function StoryImagesManager({
           width_percentage: newImage.width_percentage || 100,
         };
 
+        const newIndex = images.length; // Index where this image will be added
         onChange([...images, imageToAdd]);
+
+        // If there's a file selected and onFileSelect callback (create mode), notify parent
+        if (uploadingImageFile && onFileSelect) {
+          onFileSelect(newIndex, uploadingImageFile);
+          console.log(`📎 File tracked for image at index ${newIndex}:`, uploadingImageFile.name);
+        }
 
         // Reset form
         setNewImage({
@@ -277,8 +286,20 @@ export function StoryImagesManager({
               onChange={(url) => setNewImage({ ...newImage, image_url: url })}
               onFileSelect={(file) => {
                 setUploadingImageFile(file);
-                // If storyId is not available (creating new story), allow URL input
-                if (!storyId) {
+
+                // Set a placeholder URL so validation passes
+                // This will be replaced with the actual S3 URL after upload
+                if (!newImage.image_url) {
+                  setNewImage({ ...newImage, image_url: `pending-upload:${file.name}` });
+                }
+
+                // Show appropriate message based on mode
+                if (!storyId && onFileSelect) {
+                  toast('Image file selected. Fill in the details and click "Add Image".', {
+                    icon: '📎',
+                    duration: 3000,
+                  });
+                } else if (!storyId) {
                   toast('Please save the story first, then add images', { icon: 'ℹ️' });
                 }
               }}
@@ -286,7 +307,9 @@ export function StoryImagesManager({
               helperText={
                 storyId
                   ? 'Upload an image or enter a URL'
-                  : 'Save the story first to upload images, or enter an image URL'
+                  : onFileSelect
+                    ? 'Select an image file - it will be uploaded when you save the story'
+                    : 'Save the story first to upload images, or enter an image URL'
               }
               showPreview
               previewSize={120}
