@@ -232,15 +232,13 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         toast.loading('Uploading cover image...');
         try {
           const result = await storiesService.uploadCoverImage(storyId, coverImageFile);
-          console.log('✅ Cover image uploaded:', result.signedUrl);
+          console.log('✅ Cover image uploaded:', result.s3Key);
           toast.dismiss();
           toast.success('Cover image uploaded successfully');
 
-          // Update story with the signed URL
-          await storiesService.update(storyId, {
-            cover_image: result.signedUrl,
-          });
-          console.log('✅ Story updated with cover image URL');
+          // No need to update - backend already saves S3 key to database
+          // The signedUrl is only for preview purposes
+          console.log('✅ Cover image S3 key saved to database by backend');
         } catch (uploadErr: any) {
           console.error('❌ Failed to upload cover image:', uploadErr);
           toast.dismiss();
@@ -274,9 +272,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             if (imageData && imageData.page_number && imageData.position) {
               uploadedImages.push({
                 ...imageData,
-                image_url: result.signedUrl,
+                image_url: result.s3Key, // Store S3 key instead of signed URL
               });
-              console.log(`✅ Story image ${index + 1} uploaded:`, result.signedUrl);
+              console.log(`✅ Story image ${index + 1} uploaded:`, result.s3Key);
             } else {
               console.warn(
                 `⚠️ Skipping image ${index + 1}: Missing required metadata (page_number or position)`

@@ -61,9 +61,9 @@ export function StoryImagesManager({
           setIsUploading(true);
           const result = await storiesService.uploadStoryImage(storyId, uploadingImageFile);
 
-          // Use the uploaded URL
+          // Use the S3 key (not the presigned URL) to prevent expiration issues
           const imageToAdd: StoryImage = {
-            image_url: result.signedUrl,
+            image_url: result.s3Key, // Store S3 key instead of signed URL
             page_number: newImage.page_number,
             position: newImage.position,
             display_order: newImage.display_order || 0,
