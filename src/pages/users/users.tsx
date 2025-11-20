@@ -44,7 +44,6 @@ export default function UsersManagementPage() {
   const [filterName, setFilterName] = useState('');
   const [filterRole, setFilterRole] = useState<UserRole | ''>('');
   const [filterStatus, setFilterStatus] = useState<UserStatus | ''>('');
-  const [filterSource, setFilterSource] = useState<UserSource | ''>('');
 
   const [page, setPage] = useState(0);
   const [order, setOrder] = useState<'asc' | 'desc'>('desc');
@@ -71,7 +70,6 @@ export default function UsersManagementPage() {
         search: filterName || undefined,
         role: filterRole || undefined,
         status: filterStatus || undefined,
-        source: filterSource || undefined,
         page: page + 1, // API uses 1-based pagination
         limit: rowsPerPage,
         sort_by: orderBy,
@@ -88,7 +86,7 @@ export default function UsersManagementPage() {
     } finally {
       setLoading(false);
     }
-  }, [filterName, filterRole, filterStatus, filterSource, page, rowsPerPage, orderBy, order]);
+  }, [filterName, filterRole, filterStatus, page, rowsPerPage, orderBy, order]);
 
   useEffect(() => {
     fetchUsers();
@@ -269,8 +267,6 @@ export default function UsersManagementPage() {
           onFilterRole={setFilterRole}
           filterStatus={filterStatus}
           onFilterStatus={setFilterStatus}
-          filterSource={filterSource}
-          onFilterSource={setFilterSource}
           onBulkDelete={handleBulkDelete}
         />
 
@@ -289,7 +285,7 @@ export default function UsersManagementPage() {
                   { id: 'email', label: 'Email' },
                   { id: 'role', label: 'Role' },
                   { id: 'status', label: 'Status' },
-                  { id: 'source', label: 'Source' },
+                  { id: 'subscription_type', label: 'Subscription' },
                   { id: 'created_at', label: 'Created At' },
                   { id: '' },
                 ]}

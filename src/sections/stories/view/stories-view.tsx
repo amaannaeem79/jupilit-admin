@@ -268,8 +268,6 @@ export function StoriesView() {
                   { id: 'age_group', label: 'Age Group' },
                   { id: 'access_level', label: 'Access' },
                   { id: 'status', label: 'Status' },
-                  { id: 'word_count', label: 'Words', align: 'center' },
-                  { id: 'estimated_reading_time_minutes', label: 'Time', align: 'center' },
                   { id: 'images', label: 'Images', align: 'center' },
                   { id: 'views', label: 'Views', align: 'center' },
                   { id: 'likes', label: 'Likes', align: 'center' },
@@ -279,7 +277,7 @@ export function StoriesView() {
               <TableBody>
                 {loading ? (
                   <tr>
-                    <td colSpan={12} style={{ textAlign: 'center', padding: '40px' }}>
+                    <td colSpan={10} style={{ textAlign: 'center', padding: '40px' }}>
                       <CircularProgress />
                     </td>
                   </tr>

@@ -37,8 +37,8 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
       option_c: '',
       option_d: '',
       correct_answer: 'A' as CorrectAnswer,
-      display_order: quizzes.length,
-      points_reward: 5,
+      display_order: quizzes.length + 1,
+      points_reward: 1,
       explanation: '',
     };
 
@@ -51,7 +51,7 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
     // Update display_order for remaining quizzes
     const reorderedQuizzes = updatedQuizzes.map((quiz, i) => ({
       ...quiz,
-      display_order: i,
+      display_order: i + 1,
     }));
     onChange(reorderedQuizzes);
     setExpandedIndex(null);
@@ -107,7 +107,7 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
                       Question {index + 1}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      ({quiz.points_reward || 5} points)
+                      ({quiz.points_reward || 1} points)
                     </Typography>
                   </Box>
                   {!expandedIndex || expandedIndex !== index ? (
@@ -131,11 +131,15 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
                     color={expandedIndex === index ? 'primary' : 'default'}
                   >
                     <Iconify
-                      icon={expandedIndex === index ? 'solar:restart-bold' : 'solar:cart-3-bold'}
+                      icon={
+                        expandedIndex === index
+                          ? 'eva:arrow-ios-upward-fill'
+                          : 'eva:arrow-ios-downward-fill'
+                      }
                     />
                   </IconButton>
                   <IconButton size="small" color="error" onClick={() => handleRemoveQuiz(index)}>
-                    <Iconify icon="solar:pen-bold" />
+                    <Iconify icon="solar:trash-bin-trash-bold" />
                   </IconButton>
                 </Box>
               </Box>
@@ -217,7 +221,7 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
                         label="Points Reward"
                         type="number"
                         fullWidth
-                        value={quiz.points_reward || 5}
+                        value={quiz.points_reward || 1}
                         onChange={(e) =>
                           handleQuizChange(index, 'points_reward', parseInt(e.target.value, 10))
                         }
@@ -229,11 +233,11 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
                         label="Display Order"
                         type="number"
                         fullWidth
-                        value={quiz.display_order ?? index}
+                        value={quiz.display_order ?? index + 1}
                         onChange={(e) =>
                           handleQuizChange(index, 'display_order', parseInt(e.target.value, 10))
                         }
-                        inputProps={{ min: 0 }}
+                        inputProps={{ min: 1 }}
                         size="small"
                         helperText="Order in quiz sequence"
                       />

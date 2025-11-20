@@ -29,8 +29,8 @@ export enum SubscriptionType {
 }
 
 export enum AgeGroup {
-  AGE_7_8 = '7-8',
-  AGE_9_12 = '9-12',
+  AGE_7_9 = '7-9',
+  AGE_10_12 = '10-12',
   AGE_13_15 = '13-15',
 }
 
@@ -169,8 +169,8 @@ export interface UserStatistics {
   appUsers: number;
   adminUsers: number;
   byAgeGroup: {
-    '7-8': number;
-    '9-12': number;
+    '7-9': number;
+    '10-12': number;
     '13-15': number;
   };
   newUsersThisMonth: number;

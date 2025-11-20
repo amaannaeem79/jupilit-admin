@@ -187,12 +187,12 @@ export function UserStatisticsWidget({
             </Typography>
             <Stack spacing={1.5}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="body2">7-8 years</Typography>
-                <Typography variant="subtitle2">{stats.byAgeGroup?.['7-8'] || 0}</Typography>
+                <Typography variant="body2">7-9 years</Typography>
+                <Typography variant="subtitle2">{stats.byAgeGroup?.['7-9'] || 0}</Typography>
               </Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="body2">9-12 years</Typography>
-                <Typography variant="subtitle2">{stats.byAgeGroup?.['9-12'] || 0}</Typography>
+                <Typography variant="body2">10-12 years</Typography>
+                <Typography variant="subtitle2">{stats.byAgeGroup?.['10-12'] || 0}</Typography>
               </Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Typography variant="body2">13-15 years</Typography>

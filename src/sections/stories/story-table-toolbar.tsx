@@ -74,8 +74,8 @@ export function StoryTableToolbar({
                 input={<OutlinedInput label="Age Group" />}
               >
                 <MenuItem value="">All Ages</MenuItem>
-                <MenuItem value="7-8">7-8 years</MenuItem>
-                <MenuItem value="9-12">9-12 years</MenuItem>
+                <MenuItem value="7-9">7-9 years</MenuItem>
+                <MenuItem value="10-12">10-12 years</MenuItem>
                 <MenuItem value="13-15">13-15 years</MenuItem>
               </Select>
             </FormControl>

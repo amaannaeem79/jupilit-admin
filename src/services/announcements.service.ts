@@ -7,6 +7,8 @@ import type {
   AnnouncementStatistics,
 } from 'src/types/announcement.types';
 
+import { appConfig } from 'src/config/app.config';
+
 import { apiService } from './api.service';
 
 class AnnouncementService {
@@ -42,6 +44,31 @@ class AnnouncementService {
 
   async bulkDelete(ids: string[]): Promise<{ deleted: number }> {
     return apiService.post<{ deleted: number }>(`${this.baseUrl}/bulk-delete`, { ids });
+  }
+
+  async uploadImage(announcementId: string, file: File): Promise<{ image_url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = localStorage.getItem('token');
+
+    const response = await fetch(
+      `${appConfig.api.baseUrl}${this.baseUrl}/${announcementId}/upload-image`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to upload image');
+    }
+
+    const result = await response.json();
+    return result.data;
   }
 }
 

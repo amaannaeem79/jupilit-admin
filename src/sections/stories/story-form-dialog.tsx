@@ -3,7 +3,7 @@ import type { Story, StoryImage, StoryQuiz } from 'src/types/story.types';
 import type { CreateStoryData, UpdateStoryData } from 'src/services/stories.service';
 
 import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import * as Yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'react-hot-toast';
@@ -53,7 +53,6 @@ const storySchema = Yup.object().shape({
   age_group: Yup.string().required('Age group is required'),
   access_level: Yup.string().required('Access level is required'),
   status: Yup.string().required('Status is required'),
-  points_reward: Yup.number().min(0).optional(),
 });
 
 type FormData = Yup.InferType<typeof storySchema>;
@@ -81,6 +80,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     reset,
     watch,
     setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: yupResolver(storySchema) as any,
@@ -90,18 +90,14 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
       summary: '',
       cover_image: '',
       author: '',
-      age_group: '9-12',
+      age_group: '10-12',
       access_level: 'free',
       status: 'draft',
-      points_reward: 10,
     },
   });
 
   const titleValue = watch('title');
   const contentValue = watch('content');
-  const ageGroupValue = watch('age_group');
-  const accessLevelValue = watch('access_level');
-  const statusValue = watch('status');
 
   useEffect(() => {
     if (open) {
@@ -115,7 +111,6 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           age_group: story.age_group,
           access_level: story.access_level,
           status: story.status,
-          points_reward: story.points_reward,
         });
         setImages(story.images || []);
         setQuizzes(story.quizzes || []);
@@ -128,10 +123,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           summary: '',
           cover_image: '',
           author: '',
-          age_group: '9-12',
+          age_group: '10-12',
           access_level: 'free',
           status: 'draft',
-          points_reward: 10,
         });
         setImages([]);
         setQuizzes([]);
@@ -202,9 +196,8 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         age_group: data.age_group as AgeGroup,
         access_level: data.access_level as StoryAccessLevel,
         status: data.status as StoryStatus,
-        points_reward: data.points_reward || undefined,
-        images: cleanedImages.length > 0 ? cleanedImages : undefined,
-        quizzes: cleanedQuizzes.length > 0 ? cleanedQuizzes : undefined,
+        images: cleanedImages,
+        quizzes: cleanedQuizzes,
       };
 
       let storyId = story?.id;
@@ -424,54 +417,57 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
             />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <FormControl fullWidth required error={!!errors.age_group}>
-                <InputLabel>Age Group</InputLabel>
-                <Select
-                  {...register('age_group')}
-                  label="Age Group"
-                  value={ageGroupValue || '9-12'}
-                >
-                  <MenuItem value="7-8">7-8 years</MenuItem>
-                  <MenuItem value="9-12">9-12 years</MenuItem>
-                  <MenuItem value="13-15">13-15 years</MenuItem>
-                </Select>
-                {errors.age_group && <FormHelperText>{errors.age_group.message}</FormHelperText>}
-              </FormControl>
-
-              <FormControl fullWidth required error={!!errors.access_level}>
-                <InputLabel>Access Level</InputLabel>
-                <Select
-                  {...register('access_level')}
-                  label="Access Level"
-                  value={accessLevelValue || 'free'}
-                >
-                  <MenuItem value="free">Free</MenuItem>
-                  <MenuItem value="premium">Premium</MenuItem>
-                </Select>
-                {errors.access_level && (
-                  <FormHelperText>{errors.access_level.message}</FormHelperText>
+              <Controller
+                name="age_group"
+                control={control}
+                render={({ field }) => (
+                  <FormControl fullWidth required error={!!errors.age_group}>
+                    <InputLabel>Age Group</InputLabel>
+                    <Select {...field} label="Age Group">
+                      <MenuItem value="7-9">7-9 years</MenuItem>
+                      <MenuItem value="10-12">10-12 years</MenuItem>
+                      <MenuItem value="13-15">13-15 years</MenuItem>
+                    </Select>
+                    {errors.age_group && (
+                      <FormHelperText>{errors.age_group.message}</FormHelperText>
+                    )}
+                  </FormControl>
                 )}
-              </FormControl>
+              />
 
-              <FormControl fullWidth required error={!!errors.status}>
-                <InputLabel>Status</InputLabel>
-                <Select {...register('status')} label="Status" value={statusValue || 'draft'}>
-                  <MenuItem value="draft">Draft</MenuItem>
-                  <MenuItem value="active">Active</MenuItem>
-                  <MenuItem value="inactive">Inactive</MenuItem>
-                </Select>
-                {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-              </FormControl>
+              <Controller
+                name="access_level"
+                control={control}
+                render={({ field }) => (
+                  <FormControl fullWidth required error={!!errors.access_level}>
+                    <InputLabel>Access Level</InputLabel>
+                    <Select {...field} label="Access Level">
+                      <MenuItem value="free">Free</MenuItem>
+                      <MenuItem value="premium">Premium</MenuItem>
+                    </Select>
+                    {errors.access_level && (
+                      <FormHelperText>{errors.access_level.message}</FormHelperText>
+                    )}
+                  </FormControl>
+                )}
+              />
+
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <FormControl fullWidth required error={!!errors.status}>
+                    <InputLabel>Status</InputLabel>
+                    <Select {...field} label="Status">
+                      <MenuItem value="draft">Draft</MenuItem>
+                      <MenuItem value="active">Active</MenuItem>
+                      <MenuItem value="inactive">Inactive</MenuItem>
+                    </Select>
+                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+                  </FormControl>
+                )}
+              />
             </Stack>
-
-            <TextField
-              {...register('points_reward')}
-              label="Points Reward"
-              type="number"
-              fullWidth
-              error={!!errors.points_reward}
-              helperText={errors.points_reward?.message || 'Points awarded for reading this story'}
-            />
 
             {/* Story Images Manager */}
             <StoryImagesManager

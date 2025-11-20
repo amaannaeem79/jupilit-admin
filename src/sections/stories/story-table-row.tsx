@@ -127,10 +127,6 @@ export function StoryTableRow({
           </Label>
         </TableCell>
 
-        <TableCell align="center">{row.word_count.toLocaleString()}</TableCell>
-
-        <TableCell align="center">{row.estimated_reading_time_minutes} min</TableCell>
-
         <TableCell align="center">
           {row.images && row.images.length > 0 ? (
             <Chip

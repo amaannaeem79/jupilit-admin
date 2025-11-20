@@ -25,6 +25,10 @@ import DialogContent from '@mui/material/DialogContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import FormControlLabel from '@mui/material/FormControlLabel';
 
+import { announcementService } from 'src/services/announcements.service';
+
+import { ImageUpload } from 'src/components/image-upload/image-upload';
+
 import { AnnouncementType, AnnouncementStatus, TargetAudience } from 'src/types/announcement.types';
 
 // ----------------------------------------------------------------------
@@ -62,6 +66,8 @@ export function AnnouncementFormDialog({
   loading = false,
 }: AnnouncementFormDialogProps) {
   const [error, setError] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string>('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   // Helper function to format date for datetime-local input
   const formatDateForInput = (dateString: string | null | undefined): string | undefined => {
@@ -103,6 +109,8 @@ export function AnnouncementFormDialog({
 
   useEffect(() => {
     if (announcement) {
+      setImageUrl(announcement.image_url || '');
+      setSelectedFile(null);
       reset({
         title: announcement.title,
         message: announcement.message,
@@ -118,6 +126,8 @@ export function AnnouncementFormDialog({
         is_sticky: announcement.is_sticky,
       } as any);
     } else {
+      setImageUrl('');
+      setSelectedFile(null);
       reset({
         title: '',
         message: '',
@@ -133,11 +143,49 @@ export function AnnouncementFormDialog({
   const onSubmitForm = async (data: any) => {
     try {
       setError(null);
-      await onSubmit(data);
+
+      let finalImageUrl = imageUrl;
+
+      // If editing and we have a new file selected, upload it first
+      if (announcement?.id && selectedFile) {
+        try {
+          const uploadResult = await announcementService.uploadImage(announcement.id, selectedFile);
+          finalImageUrl = uploadResult.image_url;
+        } catch (uploadError) {
+          console.error('Failed to upload image:', uploadError);
+          throw new Error('Failed to upload image. Please try again.');
+        }
+      }
+
+      // Include the image URL in submit data
+      const submitData = {
+        ...data,
+        image_url: finalImageUrl || data.image_url || null,
+      };
+      const result = await onSubmit(submitData);
+
+      // If we have a selected file and this is a new announcement, upload the image
+      if (selectedFile && !announcement?.id && result) {
+        try {
+          await announcementService.uploadImage((result as any).id, selectedFile);
+          // Image uploaded successfully
+        } catch (uploadError) {
+          console.error('Failed to upload image after creation:', uploadError);
+          // Don't throw - announcement was created successfully
+        }
+      }
+
       onClose();
     } catch (err: any) {
       setError(err.message || 'An error occurred while saving the announcement');
     }
+  };
+
+  const handleFileSelect = (file: File) => {
+    setSelectedFile(file);
+    // Create preview URL for immediate display
+    const previewUrl = URL.createObjectURL(file);
+    setImageUrl(previewUrl);
   };
 
   return (
@@ -287,18 +335,14 @@ export function AnnouncementFormDialog({
               />
             </Stack>
 
-            <Controller
-              name={'image_url' as any}
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Image URL (Optional)"
-                  fullWidth
-                  error={!!(errors as any).image_url}
-                  helperText={(errors as any).image_url?.message}
-                />
-              )}
+            <ImageUpload
+              value={imageUrl}
+              onChange={setImageUrl}
+              onFileSelect={handleFileSelect}
+              label="Announcement Image"
+              helperText="Select an image - it will be uploaded when you save"
+              showPreview
+              previewSize={300}
             />
 
             <Stack direction="row" spacing={2}>

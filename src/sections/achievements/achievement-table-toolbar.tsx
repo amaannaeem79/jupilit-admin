@@ -26,6 +26,9 @@ type AchievementTableToolbarProps = {
   onDeleteRows: () => void;
   onFilterType?: (type: string) => void;
   filterType?: string;
+  onFilterYear?: (year: string) => void;
+  filterYear?: string;
+  availableYears?: number[];
   sx?: SxProps<Theme>;
 };
 
@@ -36,6 +39,9 @@ export function AchievementTableToolbar({
   onDeleteRows,
   onFilterType,
   filterType = '',
+  onFilterYear,
+  filterYear = '',
+  availableYears = [],
   sx,
 }: AchievementTableToolbarProps) {
   return (
@@ -92,6 +98,23 @@ export function AchievementTableToolbar({
                 <MenuItem value="streak">Daily Streak</MenuItem>
                 <MenuItem value="stories">Stories</MenuItem>
                 <MenuItem value="hours">Reading Hours</MenuItem>
+              </Select>
+            </FormControl>
+          )}
+          {onFilterYear && (
+            <FormControl size="small" sx={{ minWidth: 150 }}>
+              <InputLabel>Year</InputLabel>
+              <Select
+                value={filterYear}
+                label="Year"
+                onChange={(e) => onFilterYear(e.target.value)}
+              >
+                <MenuItem value="">All Years</MenuItem>
+                {availableYears.map((year) => (
+                  <MenuItem key={year} value={year.toString()}>
+                    {year}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
           )}

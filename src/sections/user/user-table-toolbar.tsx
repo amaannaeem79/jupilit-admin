@@ -11,7 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 import { Iconify } from 'src/components/iconify';
 
-import { UserRole, UserStatus, UserSource } from 'src/types/user.types';
+import { UserRole, UserStatus } from 'src/types/user.types';
 
 // ----------------------------------------------------------------------
 
@@ -23,8 +23,6 @@ type UserTableToolbarProps = {
   onFilterRole?: (value: UserRole | '') => void;
   filterStatus?: UserStatus | '';
   onFilterStatus?: (value: UserStatus | '') => void;
-  filterSource?: UserSource | '';
-  onFilterSource?: (value: UserSource | '') => void;
   onDeleteSelected?: () => void;
   onBulkDelete?: () => void;
 };
@@ -37,8 +35,6 @@ export function UserTableToolbar({
   onFilterRole,
   filterStatus = '',
   onFilterStatus,
-  filterSource = '',
-  onFilterSource,
   onDeleteSelected,
   onBulkDelete,
 }: UserTableToolbarProps) {
@@ -98,21 +94,6 @@ export function UserTableToolbar({
                 <MenuItem value={UserStatus.ACTIVE}>Active</MenuItem>
                 <MenuItem value={UserStatus.INACTIVE}>Inactive</MenuItem>
                 <MenuItem value={UserStatus.SUSPENDED}>Suspended</MenuItem>
-              </Select>
-            </FormControl>
-          )}
-
-          {onFilterSource && (
-            <FormControl size="medium" sx={{ minWidth: 150 }}>
-              <InputLabel>Source</InputLabel>
-              <Select
-                value={filterSource}
-                onChange={(e) => onFilterSource(e.target.value as UserSource | '')}
-                label="Source"
-              >
-                <MenuItem value="">All Sources</MenuItem>
-                <MenuItem value={UserSource.ADMIN}>Admin</MenuItem>
-                <MenuItem value={UserSource.APP}>App</MenuItem>
               </Select>
             </FormControl>
           )}

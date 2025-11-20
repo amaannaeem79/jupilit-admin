@@ -40,6 +40,7 @@ export default function AchievementsView() {
   const [orderBy, setOrderBy] = useState('type');
   const [filterName, setFilterName] = useState('');
   const [filterType, setFilterType] = useState<string>('');
+  const [filterYear, setFilterYear] = useState<string>('');
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   // Fetch achievements
@@ -136,6 +137,14 @@ export default function AchievementsView() {
     setFilterType(type);
   }, []);
 
+  const handleFilterYear = useCallback((year: string) => {
+    setPage(0);
+    setFilterYear(year);
+  }, []);
+
+  // Get unique years from achievements data
+  const availableYears = Array.from(new Set(achievements.map((a) => a.year))).sort((a, b) => b - a); // Sort descending (newest first)
+
   const handleDeleteRow = useCallback(
     (id: string) => {
       if (window.confirm('Are you sure you want to delete this achievement?')) {
@@ -169,7 +178,8 @@ export default function AchievementsView() {
       achievement.year.toString().includes(filterName) ||
       achievement.threshold.toString().includes(filterName);
     const matchesType = !filterType || achievement.type === filterType;
-    return matchesName && matchesType;
+    const matchesYear = !filterYear || achievement.year.toString() === filterYear;
+    return matchesName && matchesType && matchesYear;
   });
 
   // Sort achievements
@@ -224,6 +234,9 @@ export default function AchievementsView() {
           onDeleteRows={handleDeleteRows}
           onFilterType={handleFilterType}
           filterType={filterType}
+          onFilterYear={handleFilterYear}
+          filterYear={filterYear}
+          availableYears={availableYears}
         />
 
         <Scrollbar>

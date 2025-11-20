@@ -102,9 +102,10 @@ export function UserTableRow({
 
         <TableCell>
           <Chip
-            label={row.source}
+            label={row.subscription_type}
             size="small"
-            color={row.source === 'admin' ? 'secondary' : 'default'}
+            color={row.subscription_type === 'premium' ? 'warning' : 'default'}
+            variant={row.subscription_type === 'premium' ? 'filled' : 'outlined'}
           />
         </TableCell>
 
