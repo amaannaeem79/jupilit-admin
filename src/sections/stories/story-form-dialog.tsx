@@ -71,6 +71,13 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const [quizzes, setQuizzes] = useState<StoryQuiz[]>([]);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [storyImageFiles, setStoryImageFiles] = useState<Map<number, File>>(new Map());
+  const [batchNumber, setBatchNumber] = useState<number>(1);
+  const [batchInfo, setBatchInfo] = useState<{
+    maxBatch: number;
+    batches: Array<{ batch_number: number; count: number }>;
+  }>({ maxBatch: 10, batches: [] });
+  const [batchError, setBatchError] = useState<string | null>(null);
+  const [batchValidated, setBatchValidated] = useState<boolean>(false);
 
   const isEdit = !!story;
 
@@ -99,6 +106,30 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const titleValue = watch('title');
   const contentValue = watch('content');
 
+  // Fetch batch info when dialog opens
+  useEffect(() => {
+    if (open) {
+      const fetchBatchInfo = async () => {
+        try {
+          const response = await storiesService.getBatchInfo();
+          // Handle both wrapped and unwrapped responses
+          const info = (response as any)?.data || response;
+          if (info && typeof info.maxBatch === 'number') {
+            setBatchInfo(info);
+          } else {
+            console.warn('Invalid batch info response, using defaults');
+            setBatchInfo({ maxBatch: 10, batches: [] });
+          }
+        } catch (err) {
+          console.error('Failed to fetch batch info:', err);
+          // Use default values on error
+          setBatchInfo({ maxBatch: 10, batches: [] });
+        }
+      };
+      fetchBatchInfo();
+    }
+  }, [open]);
+
   useEffect(() => {
     if (open) {
       if (story) {
@@ -116,6 +147,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         setQuizzes(story.quizzes || []);
         setCoverImageFile(null);
         setStoryImageFiles(new Map());
+        setBatchNumber(story.batch_number || 1);
+        setBatchError(null);
+        setBatchValidated(false);
       } else {
         reset({
           title: '',
@@ -131,6 +165,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         setQuizzes([]);
         setCoverImageFile(null);
         setStoryImageFiles(new Map());
+        setBatchNumber(1);
+        setBatchError(null);
+        setBatchValidated(false);
       }
     }
   }, [open, story, reset]);
@@ -198,6 +235,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         status: data.status as StoryStatus,
         images: cleanedImages,
         quizzes: cleanedQuizzes,
+        batch_number: batchNumber,
       };
 
       let storyId = story?.id;
@@ -337,6 +375,9 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     setImages([]);
     setQuizzes([]);
     setCoverImageFile(null);
+    setBatchNumber(1);
+    setBatchError(null);
+    setBatchValidated(false);
     onClose();
   };
 
@@ -468,6 +509,103 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                 )}
               />
             </Stack>
+
+            {/* Batch Number Selection */}
+            <FormControl fullWidth error={!!batchError} required>
+              <InputLabel>Batch Number</InputLabel>
+              <Select
+                value={String(batchNumber)}
+                onChange={async (e) => {
+                  const value = e.target.value as string;
+                  if (value === 'add-new') {
+                    // Add new batch (maxBatch + 1, or 11 if maxBatch is 10)
+                    const newBatch = Math.max(batchInfo.maxBatch || 10, 10) + 1;
+                    setBatchNumber(newBatch);
+                    setBatchInfo((prev) => ({
+                      ...prev,
+                      maxBatch: newBatch,
+                    }));
+                    setBatchError(null);
+                    setBatchValidated(true);
+                  } else {
+                    const selectedBatch = Number(value);
+                    // Validate batch before setting
+                    try {
+                      const response = await storiesService.validateBatch(selectedBatch, story?.id);
+                      // Handle both wrapped and unwrapped responses
+                      const validation = (response as any)?.data || response;
+                      if (!validation.valid) {
+                        setBatchError(
+                          validation.message || `Batch ${selectedBatch} is full (10 stories max)`
+                        );
+                        setBatchValidated(false);
+                        // Still allow selection but show error
+                      } else {
+                        setBatchError(null);
+                        setBatchValidated(true);
+                      }
+                    } catch (err) {
+                      console.error('Failed to validate batch:', err);
+                      setBatchValidated(false);
+                    }
+                    setBatchNumber(selectedBatch);
+                  }
+                }}
+                label="Batch Number"
+              >
+                {/* Always show batches 1-10, plus any additional batches beyond 10 */}
+                {Array.from(
+                  { length: Math.max(10, batchInfo.maxBatch || 10) },
+                  (_, i) => i + 1
+                ).map((num) => {
+                  const batchData = batchInfo.batches.find((b) => b.batch_number === num);
+                  const count = batchData?.count || 0;
+                  const isFull = count >= 10;
+                  const isCurrentBatch = story?.batch_number === num;
+
+                  return (
+                    <MenuItem
+                      key={num}
+                      value={String(num)}
+                      disabled={isFull && !isCurrentBatch}
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        ...(isFull && !isCurrentBatch && { opacity: 0.5 }),
+                      }}
+                    >
+                      <span>Batch {num}</span>
+                      <Typography
+                        component="span"
+                        variant="caption"
+                        sx={{
+                          ml: 2,
+                          color: isFull ? 'error.main' : 'text.secondary',
+                        }}
+                      >
+                        ({count}/10 stories)
+                      </Typography>
+                    </MenuItem>
+                  );
+                })}
+                <MenuItem value="add-new" sx={{ borderTop: 1, borderColor: 'divider', mt: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', color: 'primary.main' }}>
+                    <Typography>
+                      + Add New Batch ({Math.max(batchInfo.maxBatch || 10, 10) + 1})
+                    </Typography>
+                  </Box>
+                </MenuItem>
+              </Select>
+              {batchError && <FormHelperText error>{batchError}</FormHelperText>}
+              {!batchError && batchValidated && (
+                <FormHelperText sx={{ color: '#22c55e' }}>✓ Batch is available</FormHelperText>
+              )}
+              {!batchError && !batchValidated && (
+                <FormHelperText>
+                  Select a batch for this story (max 10 stories per batch)
+                </FormHelperText>
+              )}
+            </FormControl>
 
             {/* Story Images Manager */}
             <StoryImagesManager

@@ -17,6 +17,7 @@ interface GetStoriesParams {
   age_group?: AgeGroup | '';
   access_level?: StoryAccessLevel | '';
   status?: StoryStatus | '';
+  batch_number?: string;
   sort_by?: string;
   sort_order?: 'ASC' | 'DESC';
 }
@@ -42,6 +43,7 @@ export interface CreateStoryData {
   tags?: string[];
   illustrations?: string[];
   images?: StoryImage[];
+  batch_number: number;
 }
 
 export interface UpdateStoryData {
@@ -57,6 +59,7 @@ export interface UpdateStoryData {
   tags?: string[];
   illustrations?: string[];
   images?: StoryImage[];
+  batch_number?: number | null;
 }
 
 class StoriesService {
@@ -95,6 +98,33 @@ class StoriesService {
 
   async getStatistics(): Promise<StoryStatistics> {
     return apiService.get<StoryStatistics>(`${this.basePath}/statistics`);
+  }
+
+  /**
+   * Get batch information for batch dropdown
+   */
+  async getBatchInfo(): Promise<{
+    maxBatch: number;
+    batches: Array<{ batch_number: number; count: number }>;
+  }> {
+    return apiService.get<{
+      maxBatch: number;
+      batches: Array<{ batch_number: number; count: number }>;
+    }>(`${this.basePath}/batch-info`);
+  }
+
+  /**
+   * Validate if a batch can accept more stories
+   */
+  async validateBatch(
+    batchNumber: number,
+    excludeStoryId?: string
+  ): Promise<{ valid: boolean; message?: string; currentCount: number }> {
+    const params = excludeStoryId ? { excludeStoryId } : {};
+    return apiService.get<{ valid: boolean; message?: string; currentCount: number }>(
+      `${this.basePath}/validate-batch/${batchNumber}`,
+      { params }
+    );
   }
 
   /**

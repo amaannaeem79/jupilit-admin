@@ -232,6 +232,7 @@ export interface Story {
   illustrations: string[] | null;
   images?: StoryImage[];
   quizzes?: StoryQuiz[];
+  batch_number: number | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -253,6 +254,7 @@ export interface StoryListItem {
   likes: number;
   images?: StoryImage[];
   quizzes?: StoryQuiz[];
+  batch_number: number | null;
   created_at: Date;
 }
 

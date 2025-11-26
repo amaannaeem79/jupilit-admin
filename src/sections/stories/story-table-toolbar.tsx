@@ -1,5 +1,7 @@
 import type { StoryFilters } from 'src/types/story.types';
 
+import { useState, useEffect } from 'react';
+
 import Stack from '@mui/material/Stack';
 import Select from '@mui/material/Select';
 import Tooltip from '@mui/material/Tooltip';
@@ -10,6 +12,8 @@ import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import InputAdornment from '@mui/material/InputAdornment';
+
+import { storiesService } from 'src/services/stories.service';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -34,7 +38,41 @@ export function StoryTableToolbar({
   onResetFilters,
   onBulkDelete,
 }: StoryTableToolbarProps) {
-  const hasActiveFilters = filters.ageGroup || filters.accessLevel || filters.status;
+  const [batchOptions, setBatchOptions] = useState<number[]>([]);
+
+  useEffect(() => {
+    const fetchBatchInfo = async () => {
+      try {
+        const response = await storiesService.getBatchInfo();
+        // Handle both wrapped and unwrapped responses
+        const info = (response as any)?.data || response;
+        if (!info || !info.batches) {
+          setBatchOptions(Array.from({ length: 10 }, (_, i) => i + 1));
+          return;
+        }
+        // Create array of batch numbers that have stories
+        const batchNumbers = info.batches
+          .map((b: any) => b.batch_number)
+          .sort((a: number, b: number) => a - b);
+        // Also include numbers up to maxBatch
+        const allBatches = Array.from(
+          new Set([
+            ...batchNumbers,
+            ...Array.from({ length: info.maxBatch || 10 }, (_, i) => i + 1),
+          ])
+        ).sort((a, b) => a - b);
+        setBatchOptions(allBatches);
+      } catch (err) {
+        console.error('Failed to fetch batch info:', err);
+        // Use default batches 1-10 on error
+        setBatchOptions(Array.from({ length: 10 }, (_, i) => i + 1));
+      }
+    };
+    fetchBatchInfo();
+  }, []);
+
+  const hasActiveFilters =
+    filters.ageGroup || filters.accessLevel || filters.status || filters.batchNumber;
 
   return (
     <Stack
@@ -104,6 +142,22 @@ export function StoryTableToolbar({
                 <MenuItem value="active">Active</MenuItem>
                 <MenuItem value="inactive">Inactive</MenuItem>
                 <MenuItem value="draft">Draft</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControl size="medium" sx={{ minWidth: 120 }}>
+              <InputLabel>Batch</InputLabel>
+              <Select
+                value={filters.batchNumber}
+                onChange={(e) => onFilterChange('batchNumber', e.target.value)}
+                input={<OutlinedInput label="Batch" />}
+              >
+                <MenuItem value="">All Batches</MenuItem>
+                {batchOptions.map((num) => (
+                  <MenuItem key={num} value={String(num)}>
+                    Batch {num}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 

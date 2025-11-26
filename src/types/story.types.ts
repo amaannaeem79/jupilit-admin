@@ -21,4 +21,5 @@ export interface StoryFilters {
   ageGroup: string;
   accessLevel: string;
   status: string;
+  batchNumber: string;
 }

@@ -44,6 +44,7 @@ export function StoriesView() {
     ageGroup: '',
     accessLevel: '',
     status: '',
+    batchNumber: '',
   });
   const [formOpen, setFormOpen] = useState(false);
   const [editingStory, setEditingStory] = useState<Story | null>(null);
@@ -60,6 +61,7 @@ export function StoriesView() {
         age_group: (filters.ageGroup as any) || undefined,
         access_level: (filters.accessLevel as any) || undefined,
         status: (filters.status as any) || undefined,
+        batch_number: filters.batchNumber || undefined,
         sort_by: orderBy,
         sort_order: order.toUpperCase() as 'ASC' | 'DESC',
       });
@@ -146,6 +148,7 @@ export function StoriesView() {
       ageGroup: '',
       accessLevel: '',
       status: '',
+      batchNumber: '',
     });
     setFilterName('');
     setPage(0);
