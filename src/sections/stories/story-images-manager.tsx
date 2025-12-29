@@ -205,18 +205,6 @@ export function StoryImagesManager({
                     </FormControl>
 
                     <TextField
-                      label="Display Order"
-                      type="number"
-                      value={image.display_order || 0}
-                      onChange={(e) =>
-                        handleUpdateImage(index, 'display_order', parseInt(e.target.value, 10))
-                      }
-                      inputProps={{ min: 0 }}
-                      sx={{ width: { xs: '100%', sm: 150 } }}
-                      size="small"
-                    />
-
-                    <TextField
                       label="Width %"
                       type="number"
                       value={image.width_percentage || 100}
@@ -342,20 +330,7 @@ export function StoryImagesManager({
                   <MenuItem value={ImagePosition.BOTTOM}>Bottom</MenuItem>
                   <MenuItem value={ImagePosition.FULL}>Full Page</MenuItem>
                 </Select>
-                <FormHelperText>Position on page</FormHelperText>
               </FormControl>
-
-              <TextField
-                label="Display Order"
-                type="number"
-                value={newImage.display_order}
-                onChange={(e) =>
-                  setNewImage({ ...newImage, display_order: parseInt(e.target.value, 10) })
-                }
-                inputProps={{ min: 0 }}
-                sx={{ width: { xs: '100%', sm: 150 } }}
-                size="small"
-              />
 
               <TextField
                 label="Width %"
@@ -404,9 +379,6 @@ export function StoryImagesManager({
         <Typography variant="caption" color="info.darker">
           <strong>💡 Tips:</strong>
           <br />• <strong>Position:</strong> Top (header), Middle (inline with text), Bottom
-          (footer), Full (entire page)
-          <br />• <strong>Display Order:</strong> Use when multiple images are on the same page (0,
-          1, 2...)
           <br />• <strong>Width %:</strong> Control image width (1-100%)
           <br />• <strong>Alt Text:</strong> Important for accessibility and screen readers
         </Typography>

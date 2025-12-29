@@ -706,7 +706,58 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
               )}
             </FormControl>
 
-            {/* Display Order is now auto-managed - hidden from UI */}
+            {/* Display Order within Batch */}
+            <Box>
+              <TextField
+                label="Display Order (within batch)"
+                type="number"
+                value={displayOrder}
+                onChange={(e) => setDisplayOrder(parseInt(e.target.value) || 0)}
+                fullWidth
+                disabled={batchNumber === null}
+                helperText={
+                  batchNumber === null
+                    ? 'Select a batch first to set display order'
+                    : 'Lower numbers appear first in the batch'
+                }
+                inputProps={{ min: 0 }}
+              />
+              
+              {/* Suggested Orders */}
+              {batchNumber !== null && suggestedOrders.length > 0 && (
+                <Box sx={{ mt: 1 }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ mr: 1 }}>
+                    Suggested orders:
+                  </Typography>
+                  <Stack direction="row" spacing={0.5} sx={{ display: 'inline-flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    {suggestedOrders.map((order) => (
+                      <Chip
+                        key={order}
+                        label={order}
+                        size="small"
+                        onClick={() => setDisplayOrder(order)}
+                        color={displayOrder === order ? 'primary' : 'default'}
+                        variant={displayOrder === order ? 'filled' : 'outlined'}
+                        sx={{ cursor: 'pointer' }}
+                      />
+                    ))}
+                  </Stack>
+                </Box>
+              )}
+              
+              {/* Show existing orders in this batch */}
+              {batchNumber !== null && batchStories.length > 0 && (
+                <Box sx={{ mt: 1, p: 1, bgcolor: 'background.neutral', borderRadius: 1 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    Existing orders in Batch {batchNumber}: {' '}
+                    {batchStories
+                      .map((s) => s.display_order)
+                      .sort((a, b) => a - b)
+                      .join(', ')}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
 
             {/* Story Images Manager */}
             <StoryImagesManager
