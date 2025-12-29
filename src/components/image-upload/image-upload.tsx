@@ -28,6 +28,9 @@ type ImageUploadProps = {
   acceptedFormats?: string[];
   showPreview?: boolean;
   previewSize?: number;
+  requiredWidth?: number; // Exact required width in pixels
+  requiredHeight?: number; // Exact required height in pixels
+  onValidationError?: (error: string | null) => void; // Callback for validation errors
 };
 
 export function ImageUpload({
@@ -44,6 +47,9 @@ export function ImageUpload({
   acceptedFormats = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
   showPreview = true,
   previewSize = 200,
+  requiredWidth,
+  requiredHeight,
+  onValidationError,
 }: ImageUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -61,20 +67,73 @@ export function ImageUpload({
 
     // Validate file type
     if (!acceptedFormats.includes(file.type)) {
-      setUploadError(
-        `Invalid file format. Please upload one of: ${acceptedFormats.map((f) => f.split('/')[1]).join(', ')}`
-      );
+      const errorMsg = `Invalid file format. Please upload one of: ${acceptedFormats.map((f) => f.split('/')[1]).join(', ')}`;
+      setUploadError(errorMsg);
+      onValidationError?.(errorMsg);
       return;
     }
 
     // Validate file size
     const fileSizeMB = file.size / (1024 * 1024);
     if (fileSizeMB > maxSizeMB) {
-      setUploadError(`File size must be less than ${maxSizeMB}MB`);
+      const errorMsg = `File size must be less than ${maxSizeMB}MB`;
+      setUploadError(errorMsg);
+      onValidationError?.(errorMsg);
       return;
     }
 
+    // Validate image dimensions if required
+    if (requiredWidth || requiredHeight) {
+      const img = new Image();
+      img.onload = () => {
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+        
+        console.log('📐 Image dimensions:', { width, height, requiredWidth, requiredHeight });
+        
+        if (requiredWidth && requiredHeight && (width !== requiredWidth || height !== requiredHeight)) {
+          const errorMsg = `Image must be exactly ${requiredWidth}x${requiredHeight} pixels. Your image is ${width}x${height} pixels.`;
+          setUploadError(errorMsg);
+          onValidationError?.(errorMsg);
+          return;
+        }
+        if (requiredWidth && width !== requiredWidth) {
+          const errorMsg = `Image width must be exactly ${requiredWidth} pixels. Your image is ${width} pixels wide.`;
+          setUploadError(errorMsg);
+          onValidationError?.(errorMsg);
+          return;
+        }
+        if (requiredHeight && height !== requiredHeight) {
+          const errorMsg = `Image height must be exactly ${requiredHeight} pixels. Your image is ${height} pixels tall.`;
+          setUploadError(errorMsg);
+          onValidationError?.(errorMsg);
+          return;
+        }
+        
+        // Dimensions are valid, proceed with file
+        setUploadError(null);
+        onValidationError?.(null);
+        setSelectedFile(file);
+        setPreview(URL.createObjectURL(file));
+        
+        // Notify parent
+        if (onFileSelect) {
+          console.log('📤 ImageUpload: Calling onFileSelect callback');
+          onFileSelect(file);
+        }
+      };
+      img.onerror = () => {
+        const errorMsg = 'Failed to load image for dimension validation';
+        setUploadError(errorMsg);
+        onValidationError?.(errorMsg);
+      };
+      img.src = URL.createObjectURL(file);
+      return; // Wait for async dimension check
+    }
+
+    // No dimension validation required
     setUploadError(null);
+    onValidationError?.(null);
     setSelectedFile(file);
 
     // Create preview

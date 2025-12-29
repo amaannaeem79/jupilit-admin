@@ -233,6 +233,7 @@ export interface Story {
   images?: StoryImage[];
   quizzes?: StoryQuiz[];
   batch_number: number | null;
+  display_order: number | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -255,6 +256,7 @@ export interface StoryListItem {
   images?: StoryImage[];
   quizzes?: StoryQuiz[];
   batch_number: number | null;
+  display_order: number | null;
   created_at: Date;
 }
 

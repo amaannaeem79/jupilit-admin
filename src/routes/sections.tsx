@@ -20,6 +20,7 @@ export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
 // Custom Jupilit pages
 export const StoriesPage = lazy(() => import('src/pages/stories/stories'));
+export const StoryBatchOrderPage = lazy(() => import('src/pages/stories/story-batch-order'));
 export const AnnouncementsPage = lazy(() => import('src/pages/announcements/announcements'));
 export const AnnouncementDetailPage = lazy(
   () => import('src/pages/announcements/announcement-detail')
@@ -67,6 +68,7 @@ export const routesSection: RouteObject[] = [
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'stories', element: <StoriesPage /> },
+      { path: 'stories/batch-order', element: <StoryBatchOrderPage /> },
       { path: 'achievements', element: <AchievementsListPage /> },
       { path: 'achievements/new', element: <AchievementFormPage /> },
       { path: 'achievements/:id/edit', element: <AchievementFormPage /> },

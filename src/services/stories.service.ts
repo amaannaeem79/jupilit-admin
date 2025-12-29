@@ -44,6 +44,7 @@ export interface CreateStoryData {
   illustrations?: string[];
   images?: StoryImage[];
   batch_number: number;
+  display_order?: number;
 }
 
 export interface UpdateStoryData {
@@ -60,6 +61,7 @@ export interface UpdateStoryData {
   illustrations?: string[];
   images?: StoryImage[];
   batch_number?: number | null;
+  display_order?: number | null;
 }
 
 class StoriesService {
@@ -167,6 +169,19 @@ class StoriesService {
     );
 
     return response;
+  }
+
+  /**
+   * Update story display order within batch
+   */
+  async reorderStory(
+    storyId: string,
+    newOrder: number
+  ): Promise<{ success: boolean; story: any }> {
+    return apiService.put<{ success: boolean; story: any }>(
+      `${this.basePath}/reorder`,
+      { storyId, newOrder }
+    );
   }
 }
 

@@ -236,6 +236,14 @@ export function StoriesView() {
           Stories
         </Typography>
         <Button
+          variant="outlined"
+          color="primary"
+          onClick={() => window.location.href = '/stories/batch-order'}
+          sx={{ mr: 2 }}
+        >
+          📊 Batch Order
+        </Button>
+        <Button
           variant="contained"
           color="inherit"
           startIcon={<Iconify icon="mingcute:add-line" />}

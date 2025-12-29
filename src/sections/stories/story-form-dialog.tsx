@@ -24,6 +24,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import FormHelperText from '@mui/material/FormHelperText';
+import Chip from '@mui/material/Chip';
 
 import { storiesService } from 'src/services/stories.service';
 import { AgeGroup, StoryStatus, StoryAccessLevel } from 'src/types/story.types';
@@ -71,13 +72,17 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const [quizzes, setQuizzes] = useState<StoryQuiz[]>([]);
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
   const [storyImageFiles, setStoryImageFiles] = useState<Map<number, File>>(new Map());
-  const [batchNumber, setBatchNumber] = useState<number>(1);
+  const [batchNumber, setBatchNumber] = useState<number | null>(null);
+  const [displayOrder, setDisplayOrder] = useState<number>(0);
   const [batchInfo, setBatchInfo] = useState<{
     maxBatch: number;
     batches: Array<{ batch_number: number; count: number }>;
   }>({ maxBatch: 10, batches: [] });
   const [batchError, setBatchError] = useState<string | null>(null);
+  const [coverImageError, setCoverImageError] = useState<string | null>(null);
   const [batchValidated, setBatchValidated] = useState<boolean>(false);
+  const [batchStories, setBatchStories] = useState<Array<{ id: string; display_order: number }>>([]); 
+  const [suggestedOrders, setSuggestedOrders] = useState<number[]>([]);
 
   const isEdit = !!story;
 
@@ -130,6 +135,55 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     }
   }, [open]);
 
+  // Fetch stories for the selected batch to determine available display orders
+  useEffect(() => {
+    if (open && batchNumber !== null) {
+      const fetchBatchStories = async () => {
+        try {
+          const response = await storiesService.getAll({ batch_number: batchNumber.toString(), limit: 100 });
+          const stories = (response as any).data || response;
+          const storyList = Array.isArray(stories) ? stories : [];
+          
+          // Extract display orders from stories in this batch
+          const displayOrders = storyList
+            .filter((s: any) => s.id !== story?.id) // Exclude current story when editing
+            .map((s: any) => s.display_order ?? 0);
+          
+          setBatchStories(storyList.map((s: any) => ({ id: s.id, display_order: s.display_order ?? 0 })));
+          
+          // Calculate suggested orders (next available sequential numbers)
+          const maxOrder = displayOrders.length > 0 ? Math.max(...displayOrders) : -1;
+          const suggested: number[] = [];
+          
+          // Suggest the next available order (maxOrder + 1)
+          suggested.push(maxOrder + 1);
+          
+          // Also find any gaps in the sequence
+          for (let i = 0; i <= maxOrder + 1 && suggested.length < 3; i++) {
+            if (!displayOrders.includes(i) && !suggested.includes(i)) {
+              suggested.push(i);
+            }
+          }
+          
+          setSuggestedOrders(suggested.sort((a, b) => a - b));
+          
+          // Auto-set display order to next available for new stories
+          if (!story && displayOrder === 0) {
+            setDisplayOrder(maxOrder + 1);
+          }
+        } catch (err) {
+          console.error('Failed to fetch batch stories:', err);
+          setBatchStories([]);
+          setSuggestedOrders([0]);
+        }
+      };
+      fetchBatchStories();
+    } else {
+      setBatchStories([]);
+      setSuggestedOrders([0]);
+    }
+  }, [open, batchNumber, story?.id, displayOrder]);
+
   useEffect(() => {
     if (open) {
       if (story) {
@@ -148,6 +202,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         setCoverImageFile(null);
         setStoryImageFiles(new Map());
         setBatchNumber(story.batch_number || 1);
+        setDisplayOrder(story.display_order || 0);
         setBatchError(null);
         setBatchValidated(false);
       } else {
@@ -165,7 +220,10 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         setQuizzes([]);
         setCoverImageFile(null);
         setStoryImageFiles(new Map());
-        setBatchNumber(1);
+        setBatchNumber(null);
+        setDisplayOrder(0);
+        setBatchStories([]);
+        setSuggestedOrders([0]);
         setBatchError(null);
         setBatchValidated(false);
       }
@@ -195,6 +253,19 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   const onSubmit = async (data: FormData) => {
     try {
       setError(null);
+
+      // Validate cover image is provided (required field)
+      const coverImageValue = watch('cover_image');
+      if (!coverImageValue && !coverImageFile) {
+        setError('Cover image is required. Please upload an image with dimensions 1080x2400 pixels.');
+        return;
+      }
+
+      // Check for cover image dimension validation error
+      if (coverImageError) {
+        setError(coverImageError);
+        return;
+      }
 
       // Clean images: remove backend-generated fields AND filter out pending uploads
       const cleanedImages = images
@@ -235,7 +306,8 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
         status: data.status as StoryStatus,
         images: cleanedImages,
         quizzes: cleanedQuizzes,
-        batch_number: batchNumber,
+        batch_number: batchNumber ?? 1,
+        display_order: displayOrder,
       };
 
       let storyId = story?.id;
@@ -375,7 +447,10 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     setImages([]);
     setQuizzes([]);
     setCoverImageFile(null);
-    setBatchNumber(1);
+    setBatchNumber(null);
+    setDisplayOrder(0);
+    setBatchStories([]);
+    setSuggestedOrders([0]);
     setBatchError(null);
     setBatchValidated(false);
     onClose();
@@ -450,11 +525,16 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                 console.log('📸 StoryForm: Cover image file selected', file.name);
                 setCoverImageFile(file);
               }}
-              label="Cover Image (Optional)"
-              helperText="Upload a cover image for the story or leave empty to use first story image"
-              error={!!errors.cover_image}
+              label="Cover Image"
+              helperText="Required: Upload a cover image (exactly 1080x2400 pixels, max 10MB)"
+              error={!!errors.cover_image || !!coverImageError}
+              required
               showPreview
               previewSize={150}
+              maxSizeMB={10}
+              requiredWidth={1080}
+              requiredHeight={2400}
+              onValidationError={(err) => setCoverImageError(err)}
             />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -512,21 +592,27 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
 
             {/* Batch Number Selection */}
             <FormControl fullWidth error={!!batchError} required>
-              <InputLabel>Batch Number</InputLabel>
+              <InputLabel shrink>Batch Number</InputLabel>
               <Select
-                value={String(batchNumber)}
+                value={batchNumber !== null ? String(batchNumber) : ''}
                 onChange={async (e) => {
                   const value = e.target.value as string;
                   if (value === 'add-new') {
                     // Add new batch (maxBatch + 1, or 11 if maxBatch is 10)
                     const newBatch = Math.max(batchInfo.maxBatch || 10, 10) + 1;
                     setBatchNumber(newBatch);
+                    setDisplayOrder(0); // Reset display order for new batch
                     setBatchInfo((prev) => ({
                       ...prev,
                       maxBatch: newBatch,
                     }));
                     setBatchError(null);
                     setBatchValidated(true);
+                  } else if (value === '') {
+                    setBatchNumber(null);
+                    setDisplayOrder(0);
+                    setBatchError(null);
+                    setBatchValidated(false);
                   } else {
                     const selectedBatch = Number(value);
                     // Validate batch before setting
@@ -549,10 +635,23 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                       setBatchValidated(false);
                     }
                     setBatchNumber(selectedBatch);
+                    // Display order will be auto-set by the useEffect when batch stories are fetched
                   }
                 }}
                 label="Batch Number"
+                displayEmpty
+                notched
+                renderValue={(selected) => {
+                  if (!selected || selected === '') {
+                    return <Typography color="text.secondary">Select a batch...</Typography>;
+                  }
+                  return `Batch ${selected}`;
+                }}
               >
+                {/* Placeholder option - hidden since we use renderValue */}
+                <MenuItem value="" disabled sx={{ display: 'none' }}>
+                  Select a batch...
+                </MenuItem>
                 {/* Always show batches 1-10, plus any additional batches beyond 10 */}
                 {Array.from(
                   { length: Math.max(10, batchInfo.maxBatch || 10) },
@@ -560,7 +659,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                 ).map((num) => {
                   const batchData = batchInfo.batches.find((b) => b.batch_number === num);
                   const count = batchData?.count || 0;
-                  const isFull = count >= 10;
+                  const isFull = count >= 100;
                   const isCurrentBatch = story?.batch_number === num;
 
                   return (
@@ -583,7 +682,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                           color: isFull ? 'error.main' : 'text.secondary',
                         }}
                       >
-                        ({count}/10 stories)
+                        ({count}/100 stories)
                       </Typography>
                     </MenuItem>
                   );
@@ -602,10 +701,12 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
               )}
               {!batchError && !batchValidated && (
                 <FormHelperText>
-                  Select a batch for this story (max 10 stories per batch)
+                  Select a batch for this story (max 100 stories per batch)
                 </FormHelperText>
               )}
             </FormControl>
+
+            {/* Display Order is now auto-managed - hidden from UI */}
 
             {/* Story Images Manager */}
             <StoryImagesManager
