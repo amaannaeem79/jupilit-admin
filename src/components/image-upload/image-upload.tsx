@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -19,6 +19,7 @@ type ImageUploadProps = {
   onChange?: (url: string) => void;
   onFileSelect?: (file: File) => void; // Callback when file is selected
   onUpload?: (file: File) => Promise<string>; // Upload handler that returns URL
+  onRemove?: () => void; // Callback when image is removed
   label?: string;
   helperText?: string;
   error?: boolean;
@@ -38,6 +39,7 @@ export function ImageUpload({
   onChange,
   onFileSelect,
   onUpload,
+  onRemove,
   label = 'Upload Image',
   helperText,
   error = false,
@@ -57,6 +59,14 @@ export function ImageUpload({
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+
+  // Sync preview with value prop when it changes (e.g., when form is reset with new story data)
+  useEffect(() => {
+    // Only update if value changes and we don't have a locally selected file
+    if (!selectedFile) {
+      setPreview(value || '');
+    }
+  }, [value, selectedFile]);
 
   const handleFileSelect = (file: File) => {
     console.log('📁 ImageUpload: File selected', {
@@ -206,8 +216,12 @@ export function ImageUpload({
     setSelectedFile(null);
     setPreview('');
     setUploadError(null);
+    onValidationError?.(null);
     if (onChange) {
       onChange('');
+    }
+    if (onRemove) {
+      onRemove();
     }
     if (fileInputRef.current) {
       fileInputRef.current.value = '';

@@ -82,6 +82,7 @@ export function StoryTableRow({
         <TableCell component="th" scope="row">
           <Box gap={2} display="flex" alignItems="center">
             <Avatar
+              key={row.cover_image || row.id}
               alt={stripHtml(row.title)}
               src={row.cover_image || undefined}
               variant="rounded"

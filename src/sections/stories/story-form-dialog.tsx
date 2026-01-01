@@ -49,7 +49,10 @@ const storySchema = Yup.object().shape({
       return words.length >= 10 && words.length <= 1000;
     }),
   summary: Yup.string().max(500).optional(),
-  cover_image: Yup.string().url('Must be a valid URL').optional(),
+  cover_image: Yup.string()
+    .transform((value) => (value === '' ? undefined : value))
+    .url('Must be a valid URL')
+    .optional(),
   author: Yup.string().max(100).optional(),
   age_group: Yup.string().required('Age group is required'),
   access_level: Yup.string().required('Access level is required'),
@@ -93,6 +96,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     watch,
     setValue,
     control,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: yupResolver(storySchema) as any,
@@ -251,13 +255,14 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
   }, [contentValue]);
 
   const onSubmit = async (data: FormData) => {
+    console.log('🚀 onSubmit called with data:', data);
     try {
       setError(null);
 
       // Validate cover image is provided (required field)
       const coverImageValue = watch('cover_image');
       if (!coverImageValue && !coverImageFile) {
-        setError('Cover image is required. Please upload an image with dimensions 1080x2400 pixels.');
+        setError('Cover image is required. Please upload an image.');
         return;
       }
 
@@ -460,7 +465,16 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
     <Dialog open={open} onClose={handleClose} maxWidth="lg" fullWidth>
       <DialogTitle>{isEdit ? 'Edit Story' : 'Create New Story'}</DialogTitle>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit, (formErrors) => {
+        console.error('❌ Form validation errors:', formErrors);
+        // Show any validation errors to the user
+        const errorMessages = Object.entries(formErrors)
+          .map(([field, err]) => `${field}: ${(err as any)?.message || 'Invalid'}`)
+          .join(', ');
+        if (errorMessages) {
+          setError(`Validation errors: ${errorMessages}`);
+        }
+      })}>
         <DialogContent dividers sx={{ maxHeight: '70vh' }}>
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
@@ -525,15 +539,18 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
                 console.log('📸 StoryForm: Cover image file selected', file.name);
                 setCoverImageFile(file);
               }}
+              onRemove={() => {
+                console.log('🗑️ StoryForm: Cover image removed');
+                setCoverImageFile(null);
+                setCoverImageError(null);
+              }}
               label="Cover Image"
-              helperText="Required: Upload a cover image (exactly 1080x2400 pixels, max 10MB)"
+              helperText="Required: Upload a cover image (max 10MB)"
               error={!!errors.cover_image || !!coverImageError}
               required
               showPreview
               previewSize={150}
               maxSizeMB={10}
-              requiredWidth={1080}
-              requiredHeight={2400}
               onValidationError={(err) => setCoverImageError(err)}
             />
 
@@ -783,7 +800,35 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
           <Button onClick={handleClose} color="inherit">
             Cancel
           </Button>
-          <LoadingButton type="submit" variant="contained" loading={isSubmitting}>
+          <LoadingButton
+            type="submit"
+            variant="contained"
+            loading={isSubmitting}
+            onClick={async (e) => {
+              e.preventDefault();
+              
+              // Manually trigger validation
+              const isValid = await trigger();
+              
+              if (isValid) {
+                // Manually call handleSubmit
+                handleSubmit(onSubmit, (formErrors) => {
+                  const errorMessages = Object.entries(formErrors)
+                    .map(([field, err]) => `${field}: ${(err as any)?.message || 'Invalid'}`)
+                    .join(', ');
+                  if (errorMessages) {
+                    setError(`Validation errors: ${errorMessages}`);
+                  }
+                })();
+              } else {
+                // Show errors
+                const errorMessages = Object.entries(errors)
+                  .map(([field, err]) => `${field}: ${(err as any)?.message || 'Invalid'}`)
+                  .join(', ');
+                setError(`Validation errors: ${errorMessages || 'Please check all required fields'}`);
+              }
+            }}
+          >
             {isEdit ? 'Update Story' : 'Create Story'}
           </LoadingButton>
         </DialogActions>
