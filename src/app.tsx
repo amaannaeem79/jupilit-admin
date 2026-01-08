@@ -28,7 +28,7 @@ type AppProps = {
 
 export default function App({ children }: AppProps) {
   useScrollToTop();
-
+  console.log("Deployment Verion: 1")
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
