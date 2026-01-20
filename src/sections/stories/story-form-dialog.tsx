@@ -40,7 +40,7 @@ const storySchema = Yup.object().shape({
   title: Yup.string().required('Title is required').min(3).max(200),
   content: Yup.string()
     .required('Content is required')
-    .test('word-count', 'Content must be between 10 and 3000 words', (value) => {
+    .test('word-count', 'Content must be between 10 and 5000 words', (value) => {
       if (!value) return false;
       // Strip HTML tags before counting words (same as helper text logic)
       const tmp = document.createElement('DIV');
@@ -50,7 +50,7 @@ const storySchema = Yup.object().shape({
         .trim()
         .split(/\s+/)
         .filter((word) => word.length > 0);
-      return words.length >= 10 && words.length <= 3000;
+      return words.length >= 10 && words.length <= 5000;
     }),
   summary: Yup.string().max(500).optional(),
   cover_image: Yup.string()
@@ -510,7 +510,7 @@ export function StoryFormDialog({ open, story, onClose, onSuccess }: StoryFormDi
               error={!!errors.content}
               helperText={
                 errors.content?.message ||
-                `${wordCount} words (${3000 - wordCount} remaining, max 3000 words)`
+                `${wordCount} words (${5000 - wordCount} remaining, max 5000 words)`
               }
               height={400}
               toolbar="full"
