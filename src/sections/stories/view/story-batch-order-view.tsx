@@ -190,7 +190,7 @@ export function StoryBatchOrderView() {
         <Box display="flex" alignItems="center" mb={2}>
           <Button
             startIcon={<ArrowBackIcon />}
-            onClick={() => navigate('/stories')}
+            onClick={() => navigate('/admin/stories')}
             sx={{ mr: 2 }}
           >
             Back to Stories
@@ -391,7 +391,7 @@ export function StoryBatchOrderView() {
             </Typography>
             <Button
               variant="contained"
-              onClick={() => navigate('/stories')}
+              onClick={() => navigate('/admin/stories')}
               sx={{ mt: 3 }}
             >
               Go to Stories

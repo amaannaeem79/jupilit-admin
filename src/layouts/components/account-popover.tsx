@@ -55,7 +55,7 @@ export function AccountPopover({ data = [], sx, ...other }: AccountPopoverProps)
   const handleLogout = useCallback(async () => {
     try {
       await logout();
-      router.push('/sign-in');
+      router.push('/admin/sign-in');
     } catch (error) {
       console.error('Logout error:', error);
     }

@@ -162,13 +162,13 @@ export default function AchievementsView() {
 
   const handleEditRow = useCallback(
     (achievement: Achievement) => {
-      navigate(`/achievements/${achievement.id}/edit`);
+      navigate(`/admin/achievements/${achievement.id}/edit`);
     },
     [navigate]
   );
 
   const handleNewAchievement = useCallback(() => {
-    navigate('/achievements/new');
+    navigate('/admin/achievements/new');
   }, [navigate]);
 
   // Filter achievements

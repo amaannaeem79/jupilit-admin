@@ -20,27 +20,27 @@ export const useNavData = () => {
   return [
     {
       title: t('nav.dashboard'),
-      path: '/',
+      path: '/admin',
       icon: icon('ic-analytics'),
     },
     {
       title: t('nav.users'),
-      path: '/users',
+      path: '/admin/users',
       icon: icon('ic-user'),
     },
     {
       title: t('nav.stories'),
-      path: '/stories',
+      path: '/admin/stories',
       icon: icon('ic-blog'),
     },
     {
       title: t('nav.achievements'),
-      path: '/achievements',
+      path: '/admin/achievements',
       icon: icon('ic-lock'),
     },
     {
       title: t('nav.announcements'),
-      path: '/announcements',
+      path: '/admin/announcements',
       icon: icon('ic-disabled'),
     },
   ];

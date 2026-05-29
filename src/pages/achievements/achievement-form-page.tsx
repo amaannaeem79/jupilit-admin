@@ -215,7 +215,7 @@ export default function AchievementFormPage() {
       toast.success(
         isEdit ? 'Achievement updated successfully' : 'Achievement created successfully'
       );
-      navigate('/achievements');
+      navigate('/admin/achievements');
     } catch (error) {
       toast.error(isEdit ? 'Failed to update achievement' : 'Failed to create achievement');
       console.error(error);
@@ -245,7 +245,7 @@ export default function AchievementFormPage() {
             <Box display="flex" alignItems="center" gap={2}>
               <Button
                 startIcon={<ArrowBack />}
-                onClick={() => navigate('/achievements')}
+                onClick={() => navigate('/admin/achievements')}
                 variant="outlined"
               >
                 Back
@@ -456,7 +456,7 @@ export default function AchievementFormPage() {
                   <Button type="submit" variant="contained" startIcon={<Save />} disabled={loading}>
                     {loading ? 'Saving...' : isEdit ? 'Update Achievement' : 'Create Achievement'}
                   </Button>
-                  <Button variant="outlined" onClick={() => navigate('/achievements')}>
+                  <Button variant="outlined" onClick={() => navigate('/admin/achievements')}>
                     Cancel
                   </Button>
                 </Box>

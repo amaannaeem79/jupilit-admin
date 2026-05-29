@@ -53,7 +53,7 @@ export function NotificationsPopover({ sx, ...other }: NotificationsPopoverProps
   }, []);
 
   const handleViewAll = useCallback(() => {
-    navigate('/notifications');
+    navigate('/admin/notifications');
     setOpenPopover(null);
   }, [navigate]);
 

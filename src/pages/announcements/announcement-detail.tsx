@@ -51,7 +51,7 @@ export default function AnnouncementDetailPage() {
   }, [id]);
 
   const handleBack = () => {
-    navigate('/announcements');
+    navigate('/admin/announcements');
   };
 
   if (isLoading) {
@@ -206,7 +206,7 @@ export default function AnnouncementDetailPage() {
           <Button
             variant="contained"
             startIcon={<Iconify icon={'solar:pen-bold' as any} />}
-            onClick={() => navigate(`/announcements?edit=${announcement.id}`)}
+            onClick={() => navigate(`/admin/announcements?edit=${announcement.id}`)}
           >
             {t('announcements.editAnnouncement')}
           </Button>

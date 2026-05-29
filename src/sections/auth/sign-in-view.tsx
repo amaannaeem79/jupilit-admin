@@ -35,7 +35,7 @@ export function SignInView() {
 
       try {
         await login({ email, password });
-        router.push('/');
+        router.push('/admin');
       } catch (err: any) {
         setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
         console.error('Login error:', err);

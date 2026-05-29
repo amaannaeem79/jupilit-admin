@@ -8,12 +8,17 @@ import Box from '@mui/material/Box';
 import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
 
 import { AuthLayout } from 'src/layouts/auth';
+import { LandingLayout } from 'src/layouts/landing';
 import { DashboardLayout } from 'src/layouts/dashboard';
+import { PublicAuthShell } from 'src/layouts/landing/auth-shell';
 
 import { ProtectedRoute } from './components/protected-route';
 
 // ----------------------------------------------------------------------
 
+export const LandingPage = lazy(() => import('src/pages/landing'));
+export const TermsPage = lazy(() => import('src/pages/terms'));
+export const LoginPage = lazy(() => import('src/pages/login'));
 export const DashboardPage = lazy(() => import('src/pages/dashboard'));
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
@@ -56,6 +61,41 @@ const renderFallback = () => (
 
 export const routesSection: RouteObject[] = [
   {
+    // Public marketing landing page (brand-themed, scoped LandingLayout)
+    path: '/',
+    element: (
+      <LandingLayout>
+        <Suspense fallback={renderFallback()}>
+          <LandingPage />
+        </Suspense>
+      </LandingLayout>
+    ),
+  },
+  {
+    // Public parent / member login (visual only for now)
+    path: 'login',
+    element: (
+      <PublicAuthShell>
+        <Suspense fallback={renderFallback()}>
+          <LoginPage />
+        </Suspense>
+      </PublicAuthShell>
+    ),
+  },
+  {
+    // Public Terms & Conditions / Privacy page (same landing chrome)
+    path: 'terms',
+    element: (
+      <LandingLayout>
+        <Suspense fallback={renderFallback()}>
+          <TermsPage />
+        </Suspense>
+      </LandingLayout>
+    ),
+  },
+  {
+    // Admin dashboard — fully namespaced under /admin/*
+    path: 'admin',
     element: (
       <ProtectedRoute>
         <DashboardLayout>
@@ -79,7 +119,7 @@ export const routesSection: RouteObject[] = [
     ],
   },
   {
-    path: 'sign-in',
+    path: 'admin/sign-in',
     element: (
       <AuthLayout>
         <SignInPage />
