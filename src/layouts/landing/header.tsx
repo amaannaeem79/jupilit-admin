@@ -46,7 +46,18 @@ export function LandingHeader() {
 
   const logo = (
     <Link component={RouterLink} href="/" sx={{ display: 'inline-flex', alignItems: 'center' }}>
-      <Box component="img" src="/assets/logo512.png" alt="Jupilit" sx={{ height: 40 }} />
+      <Box
+        component="img"
+        src="/assets/logo512.png"
+        alt="Jupilit"
+        sx={{
+          height: 40,
+          transition: 'filter .3s ease',
+          // White logo while the header is transparent over the pink hero;
+          // full-color logo once the header turns white on scroll.
+          filter: scrolled ? 'none' : 'brightness(0) invert(1)',
+        }}
+      />
     </Link>
   );
 
