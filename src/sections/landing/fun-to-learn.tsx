@@ -17,7 +17,9 @@ import { resolveLang, getLandingContent } from './config';
 
 export function FunToLearn() {
   const { i18n } = useTranslation();
-  const c = getLandingContent(resolveLang(i18n.language)).fun;
+  const content = getLandingContent(resolveLang(i18n.language));
+  const c = content.fun;
+  const phone = content.hero.phone;
 
   return (
     <Box sx={{ position: 'relative', overflow: 'hidden', py: { xs: 8, md: 12 }, bgcolor: '#FFF5F7' }}>
@@ -38,7 +40,7 @@ export function FunToLearn() {
           <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 1 }, display: 'flex', justifyContent: 'center' }}>
             <Reveal>
               <Float amplitude={14} duration={5}>
-                <PhoneMockup width={290} />
+                <PhoneMockup greeting={phone.greeting} sub={phone.sub} agePrefix={phone.agePrefix} width={290} />
               </Float>
             </Reveal>
           </Grid>

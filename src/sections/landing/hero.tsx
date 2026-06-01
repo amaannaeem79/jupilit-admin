@@ -12,6 +12,7 @@ import { BRAND } from 'src/layouts/landing/landing-theme';
 
 import { PhoneMockup } from './components/phone-mockup';
 import { resolveLang, getLandingContent } from './config';
+import { HERO_STORIES_1, HERO_STORIES_2 } from './hero-stories';
 import { Float, Reveal, fadeUp, RevealItem } from './components/motion';
 
 // ----------------------------------------------------------------------
@@ -149,7 +150,13 @@ export function Hero() {
             >
               <Reveal variants={fadeUp} sx={{ zIndex: 2 }}>
                 <Float amplitude={16} duration={5}>
-                  <PhoneMockup cards={c.cards} width={240} />
+                  <PhoneMockup
+                    stories={HERO_STORIES_1}
+                    greeting={c.phone.greeting}
+                    sub={c.phone.sub}
+                    agePrefix={c.phone.agePrefix}
+                    width={240}
+                  />
                 </Float>
               </Reveal>
 
@@ -165,7 +172,14 @@ export function Hero() {
                 }}
               >
                 <Float amplitude={22} duration={6} delay={0.6}>
-                  <PhoneMockup cards={[...c.cards].reverse()} width={200} sx={{ opacity: 0.95 }} />
+                  <PhoneMockup
+                    stories={HERO_STORIES_2}
+                    greeting={c.phone.greeting}
+                    sub={c.phone.sub}
+                    agePrefix={c.phone.agePrefix}
+                    width={200}
+                    sx={{ opacity: 0.95 }}
+                  />
                 </Float>
               </Box>
             </Box>

@@ -382,13 +382,16 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'en',
-    lng: 'en', // Default language
+    // Default language is Indonesian. We intentionally do NOT auto-detect the
+    // browser ('navigator') language so first-time visitors always start in
+    // Indonesian; a user's explicit choice is still remembered via localStorage.
+    fallbackLng: 'id',
+    supportedLngs: ['id', 'en'],
     interpolation: {
       escapeValue: false, // React already escapes values
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       caches: ['localStorage'],
     },
   });

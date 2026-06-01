@@ -24,13 +24,13 @@ import type { PlanTier } from './config';
 
 function FeatureList({ features, color }: { features: string[]; color: string }) {
   return (
-    <Stack spacing={1.4} sx={{ mb: 3, textAlign: 'left' }}>
+    <Stack spacing={1.8} sx={{ mb: 3.5, textAlign: 'left' }}>
       {features.map((f) => (
-        <Stack key={f} direction="row" spacing={1.2} alignItems="flex-start">
+        <Stack key={f} direction="row" spacing={1.4} alignItems="flex-start">
           <Box
             sx={{
-              width: 22,
-              height: 22,
+              width: 28,
+              height: 28,
               mt: '1px',
               borderRadius: '50%',
               flexShrink: 0,
@@ -39,12 +39,12 @@ function FeatureList({ features, color }: { features: string[]; color: string })
               bgcolor: alpha(color, 0.14),
               color,
               fontWeight: 900,
-              fontSize: 13,
+              fontSize: 16,
             }}
           >
             ✓
           </Box>
-          <Typography variant="body2" sx={{ color: BRAND.ink, fontWeight: 600 }}>
+          <Typography sx={{ color: BRAND.ink, fontWeight: 600, fontSize: { xs: 16, md: 18 }, lineHeight: 1.45 }}>
             {f}
           </Typography>
         </Stack>
@@ -83,15 +83,15 @@ export function PricingSection({ id, tone = 'light' }: PricingSectionProps) {
         flexDirection: 'column',
       }}
     >
-      <Typography variant="h4" sx={{ color: BRAND.blue, mb: 1 }}>
+      <Typography variant="h4" sx={{ color: BRAND.blue, mb: 1, fontSize: { xs: 26, md: 32 } }}>
         {plan.name}
       </Typography>
       <Stack direction="row" alignItems="baseline" justifyContent="center">
-        <Typography sx={{ fontWeight: 900, fontSize: { xs: 32, md: 40 }, color: BRAND.ink }}>
+        <Typography sx={{ fontWeight: 900, fontSize: { xs: 38, md: 48 }, color: BRAND.ink }}>
           {plan.priceLabel}
         </Typography>
       </Stack>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
+      <Typography sx={{ color: 'text.secondary', mb: 3, fontSize: 16, fontWeight: 600 }}>
         {plan.sub}
       </Typography>
       <FeatureList features={plan.features} color={BRAND.blue} />
@@ -138,16 +138,16 @@ export function PricingSection({ id, tone = 'light' }: PricingSectionProps) {
         ⭐ {p.bestValue}
       </Box>
 
-      <Typography variant="h4" sx={{ color: BRAND.pink, mb: 1 }}>
+      <Typography variant="h4" sx={{ color: BRAND.pink, mb: 1, fontSize: { xs: 26, md: 32 } }}>
         {plan.name}
       </Typography>
       <Stack direction="row" alignItems="baseline" justifyContent="center">
-        <Typography sx={{ fontWeight: 900, fontSize: { xs: 32, md: 40 }, color: BRAND.ink }}>
+        <Typography sx={{ fontWeight: 900, fontSize: { xs: 38, md: 48 }, color: BRAND.ink }}>
           {plan.priceLabel}
         </Typography>
         <Typography sx={{ fontWeight: 700, color: BRAND.muted, ml: 0.5 }}>{plan.period}</Typography>
       </Stack>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
+      <Typography sx={{ color: 'text.secondary', mb: 3, fontSize: 16, fontWeight: 600 }}>
         {plan.sub}
       </Typography>
 

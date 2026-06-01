@@ -23,7 +23,6 @@ import { resolveLang, getLandingContent } from 'src/sections/landing/config';
 const NAV_LINKS = [
   { key: 'features', href: '#features' },
   { key: 'pricing', href: '#pricing' },
-  { key: 'classroom', href: '#classroom' },
 ] as const;
 
 export function LandingHeader() {

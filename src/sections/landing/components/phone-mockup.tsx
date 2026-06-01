@@ -5,23 +5,32 @@ import Typography from '@mui/material/Typography';
 
 import { BRAND } from 'src/layouts/landing/landing-theme';
 
+import { HERO_STORIES_1 } from '../hero-stories';
+
+import type { HeroStory } from '../hero-stories';
+
 // ----------------------------------------------------------------------
 // A pure-CSS phone device frame wrapping a stylised Jupilit app screen.
-// No external screenshots required — the "screen" is built from brand
-// tokens so it always matches the app's look & feel.
+// The story list uses real Jupilit stories (cover image + age group).
 // ----------------------------------------------------------------------
 
-const STORY_COLORS = ['#FF5680', '#2196F3', '#FF9800', '#22C55E', '#8E33FF'];
-
 type PhoneMockupProps = {
-  cards?: string[];
+  stories?: HeroStory[];
+  greeting?: string;
+  sub?: string;
+  agePrefix?: string;
   width?: number;
   sx?: object;
 };
 
-export function PhoneMockup({ cards = [], width = 280, sx }: PhoneMockupProps) {
-  const list = cards.length ? cards : ['Petualangan Seru', 'Dunia Cerita', 'Game Edukatif'];
-
+export function PhoneMockup({
+  stories = HERO_STORIES_1,
+  greeting = 'Halo, Kawan! 👋',
+  sub = 'Ayo lanjut membaca',
+  agePrefix = 'Usia',
+  width = 280,
+  sx,
+}: PhoneMockupProps) {
   return (
     <Box
       sx={[
@@ -92,15 +101,15 @@ export function PhoneMockup({ cards = [], width = 280, sx }: PhoneMockupProps) {
               🔥 7
             </Box>
           </Stack>
-          <Typography sx={{ mt: 1.5, fontWeight: 800, fontSize: 18 }}>Halo, Adik! 👋</Typography>
-          <Typography sx={{ fontSize: 12, opacity: 0.9 }}>Ayo lanjut membaca</Typography>
+          <Typography sx={{ mt: 1.5, fontWeight: 800, fontSize: 18 }}>{greeting}</Typography>
+          <Typography sx={{ fontSize: 12, opacity: 0.9 }}>{sub}</Typography>
         </Box>
 
         {/* story cards */}
         <Stack spacing={1.4} sx={{ p: 1.6, flex: 1, overflow: 'hidden' }}>
-          {list.slice(0, 4).map((title, i) => (
+          {stories.slice(0, 4).map((story) => (
             <Box
-              key={title}
+              key={story.title}
               sx={{
                 borderRadius: 3,
                 p: 1.4,
@@ -113,31 +122,26 @@ export function PhoneMockup({ cards = [], width = 280, sx }: PhoneMockupProps) {
               }}
             >
               <Box
+                component="img"
+                src={story.img}
+                alt={story.title}
                 sx={{
                   width: 44,
                   height: 44,
                   borderRadius: 2,
                   flexShrink: 0,
-                  background: `linear-gradient(135deg, ${STORY_COLORS[i % STORY_COLORS.length]}, ${alpha(
-                    STORY_COLORS[i % STORY_COLORS.length],
-                    0.6
-                  )})`,
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 20,
+                  objectFit: 'cover',
                 }}
-              >
-                {['📖', '🚀', '🦕', '🏝️'][i % 4]}
-              </Box>
+              />
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   sx={{ fontWeight: 800, fontSize: 13, color: BRAND.ink, lineHeight: 1.2 }}
                   noWrap
                 >
-                  {title}
+                  {story.title}
                 </Typography>
                 <Typography sx={{ fontSize: 11, color: BRAND.muted }}>
-                  {i === 0 ? '⭐ Premium' : 'Gratis · 5 menit'}
+                  {agePrefix} {story.age}
                 </Typography>
               </Box>
             </Box>

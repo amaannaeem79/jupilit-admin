@@ -1,6 +1,7 @@
 import type { Variants, MotionProps } from 'framer-motion';
 
-import { m, useReducedMotion } from 'framer-motion';
+import { useRef } from 'react';
+import { m, useInView, useReducedMotion } from 'framer-motion';
 
 import Box from '@mui/material/Box';
 
@@ -46,6 +47,12 @@ type RevealProps = {
  */
 export function Reveal({ children, variants = fadeUp, delay = 0, stagger, sx, ...other }: RevealProps) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  // `once: true` latches true after the first time it scrolls into view and
+  // stays true across re-renders. We drive a *controlled* `animate` prop from
+  // it (instead of `whileInView`) so the shown state is re-asserted on every
+  // render — this prevents content from disappearing when the language toggles.
+  const inView = useInView(ref, { once: true, amount: 0.25 });
 
   if (reduce) {
     return <Box sx={sx}>{children}</Box>;
@@ -58,10 +65,10 @@ export function Reveal({ children, variants = fadeUp, delay = 0, stagger, sx, ..
 
   return (
     <Box
+      ref={ref}
       component={m.div}
       initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.25 }}
+      animate={inView ? 'show' : 'hidden'}
       variants={containerVariants}
       transition={delay && !stagger ? { delay } : undefined}
       sx={sx}

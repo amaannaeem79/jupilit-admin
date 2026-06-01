@@ -53,7 +53,7 @@ type Content = {
     subtitle: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    cards: string[]; // floating story-card titles in the mockups
+    phone: { greeting: string; sub: string; agePrefix: string }; // copy inside the device mockups
   };
   pricing: {
     eyebrow: string;
@@ -104,11 +104,11 @@ const ID: Content = {
     subtitle: 'Ubah waktu layar pasif menjadi petualangan membaca anak — kapan saja, di mana saja.',
     ctaPrimary: 'Berlangganan Premium',
     ctaSecondary: 'Lihat Paket',
-    cards: ['Petualangan Si Kancil', 'Misteri Pulau Harta', 'Robot Penjelajah', 'Dunia Dinosaurus'],
+    phone: { greeting: 'Halo, Kawan! 👋', sub: 'Ayo lanjut membaca', agePrefix: 'Usia' },
   },
   pricing: {
     eyebrow: 'Pilih paket',
-    title: 'Mulai petualangan membaca anak',
+    title: 'Mulai petualangan membaca anak Anda',
     subtitle: 'Pilih paket yang paling sesuai untuk keluarga Anda.',
     free: {
       name: 'GRATIS',
@@ -137,46 +137,47 @@ const ID: Content = {
         'Bebas iklan',
       ],
     },
-    bestValue: 'PALING POPULER',
+    bestValue: 'REKOMENDASI',
     consentPrefix:
       'Dengan melanjutkan, saya menyatakan bahwa saya adalah Orang Tua/Wali yang sah dan menyetujui ',
     consentMiddle: ' serta ',
     consentSuffix: ' aplikasi ini.',
     termsLabel: 'Syarat & Ketentuan',
     privacyLabel: 'Kebijakan Privasi',
-    note: 'Pembayaran aman diproses melalui Midtrans (bank transfer & dompet digital).',
+    note: 'Pembayaran dapat dilakukan dengan aman melalui bank transfer dan dompet digital.',
   },
   didYouKnow: {
     title: 'Tahukah kamu?',
     body: 'Jupilit memadukan cerita klasik berkualitas dengan gim edukatif, sehingga waktu layar anak menjadi waktu belajar yang menyenangkan.',
   },
   potential: {
-    title: 'Bebaskan potensi mereka.',
-    subtitle: 'Akses kapan saja, di mana saja ke cerita pilihan, gim edukatif, dan kuis yang mendidik.',
+    title: 'Kembangkan imajinasi dan kreativitas anak',
+    subtitle:
+      'Akses kapan saja, di mana saja lebih dari 10.000 cerita anak, gim interaktif, dan kuis pembelajaran.',
     stats: [
       { value: '7–15', label: 'Rentang usia anak' },
       { value: '10', label: 'Cerita per hari (Premium)' },
-      { value: '5+', label: 'Gim edukatif' },
+      { value: '3+', label: 'Gim edukatif' },
       { value: '100%', label: 'Bebas iklan (Premium)' },
     ],
   },
   features: {
-    eyebrow: 'Favorit mereka',
-    title: 'Semua yang disukai anak, di ujung jari',
-    subtitle: 'Dari cerita klasik yang seru sampai gim yang bikin ketagihan belajar — semua ada di Jupilit.',
+    eyebrow: 'Aplikasi membaca favorit anak',
+    title: 'Ribuan cerita klasik dunia, dengan satu klik',
+    subtitle: 'Dari aneka ragam cerita yang seru sampai gim yang asyik – semua ada di Jupilit.',
     items: [
-      { emoji: '📚', title: 'Cerita Klasik Pilihan', desc: 'Bacaan berkualitas untuk 3 kelompok usia: 7–9, 10–12, dan 13–15 tahun.' },
-      { emoji: '🎮', title: 'Gim Edukatif', desc: 'Whac-a-Mole, Bum Bum Car, Eskrim Mania, dan lainnya — belajar sambil bermain.' },
-      { emoji: '🧠', title: 'Akses Kuis', desc: 'Uji pemahaman setelah membaca dan kumpulkan poin sebagai hadiah (Premium).' },
-      { emoji: '🚫', title: 'Bebas Iklan', desc: 'Pengalaman membaca yang fokus dan aman tanpa iklan mengganggu (Premium).' },
-      { emoji: '🏆', title: 'Penghargaan', desc: 'Raih aneka penghargaan atas pencapaian membaca — lebih cepat untuk Premium.' },
-      { emoji: '🔒', title: 'Aman untuk Anak', desc: 'Data pribadi anak dilindungi sesuai UU Perlindungan Data Pribadi (UU PDP).' },
+      { emoji: '📚', title: 'Cerita Klasik Pilihan', desc: 'Bacaan berkualitas untuk 3 kelompok usia: 7-9, 10-12 dan 13-15 tahun.' },
+      { emoji: '🎮', title: 'Gim Interaktif', desc: 'Gim yang membina keterampilan kognitif dan motorik anak.' },
+      { emoji: '🧠', title: 'Kuis Pembelajaran', desc: 'Uji pemahaman membaca dan kumpulkan poin sebagai hadiah (Premium).' },
+      { emoji: '📈', title: 'Pantauan Membaca', desc: 'Orang tua dapat memantau progres membaca anak.' },
+      { emoji: '🏆', title: 'Pencapaian', desc: 'Raih aneka penghargaan atas pencapaian membaca – lebih cepat untuk Premium.' },
+      { emoji: '🔒', title: 'Aman untuk Anak', desc: 'Konten yang disesuaikan dengan kelompok usia anak.' },
     ],
   },
   fun: {
     title: 'Cara seru untuk belajar.',
-    subtitle: 'Tingkatkan kemampuan dengan cerita interaktif, kuis, penghargaan, dan poin gim.',
-    bullets: ['Cerita klasik berkualitas', 'Gim edukatif & kuis seru', 'Aman & ramah anak', 'Premium bebas iklan'],
+    subtitle: 'Tingkatkan keterampilan membaca anak dengan cerita favorit, kuis, poin dan penghargaan.',
+    bullets: ['Cerita sesuai umur', 'Kuis pembelajaran', 'Gim interaktif', 'Aman bagi anak'],
   },
   social: {
     headline: 'Orang tua menyukai Jupilit!',
@@ -209,7 +210,6 @@ const ID: Content = {
         heading: 'Perusahaan',
         links: [
           { label: 'Tentang Kami', href: '/#features' },
-          { label: 'Untuk Sekolah', href: '/#classroom' },
           { label: 'Masuk', href: '/login' },
         ],
       },
@@ -223,7 +223,7 @@ const ID: Content = {
     ],
     contactHeading: 'Hubungi Kami',
     download: 'Unduh Jupilit',
-    rights: `© ${new Date().getFullYear()} ${COMPANY.legalName}. Hak cipta dilindungi.`,
+    rights: 'Hak cipta dilindungi. All rights reserved.',
   },
   login: {
     title: 'Anggota terdaftar, silakan masuk di sini.',
@@ -247,7 +247,7 @@ const EN: Content = {
     subtitle: "Turn passive screen time into your child's reading adventure — anytime, anywhere.",
     ctaPrimary: 'Get Premium',
     ctaSecondary: 'See Plans',
-    cards: ['The Clever Mouse', 'Treasure Island Mystery', 'Robot Explorer', 'World of Dinosaurs'],
+    phone: { greeting: 'Hi, Kawan! 👋', sub: 'Let’s keep reading', agePrefix: 'Age' },
   },
   pricing: {
     eyebrow: 'Choose a plan',
@@ -280,46 +280,47 @@ const EN: Content = {
         'Ad-free',
       ],
     },
-    bestValue: 'MOST POPULAR',
+    bestValue: 'RECOMMENDED',
     consentPrefix:
       'By continuing, I confirm that I am a legal Parent/Guardian and I agree to the ',
     consentMiddle: ' and ',
     consentSuffix: ' of this app.',
     termsLabel: 'Terms & Conditions',
     privacyLabel: 'Privacy Policy',
-    note: 'Payments are securely processed via Midtrans (bank transfer & e-wallets).',
+    note: 'Payments can be made securely via bank transfer and e-wallets.',
   },
   didYouKnow: {
     title: 'Did you know?',
     body: 'Jupilit blends high-quality classic stories with educational games, turning screen time into joyful learning time.',
   },
   potential: {
-    title: 'Unleash their potential.',
-    subtitle: 'Anytime, anywhere access to curated stories, educational games, and quizzes.',
+    title: 'Build their imagination and creativity',
+    subtitle:
+      'Anytime, anywhere access to more than 10,000 curated stories for children, interactive games and quizzes.',
     stats: [
       { value: '7–15', label: 'Age range' },
       { value: '10', label: 'Stories/day (Premium)' },
-      { value: '5+', label: 'Educational games' },
+      { value: '3+', label: 'Educational games' },
       { value: '100%', label: 'Ad-free (Premium)' },
     ],
   },
   features: {
-    eyebrow: 'Their favorites',
-    title: 'Everything kids love, at their fingertips',
-    subtitle: 'From exciting classic stories to games that make learning addictive — it’s all in Jupilit.',
+    eyebrow: 'Children’s Favorite Reading App',
+    title: 'Thousands of world-classic stories, in one click',
+    subtitle: 'From thousands of exciting stories to games – it’s all in Jupilit.',
     items: [
       { emoji: '📚', title: 'Curated Classic Stories', desc: 'Quality reading for 3 age groups: 7–9, 10–12, and 13–15.' },
-      { emoji: '🎮', title: 'Educational Games', desc: 'Whac-a-Mole, Bum Bum Car, Eskrim Mania, and more — learn while playing.' },
-      { emoji: '🧠', title: 'Quiz Access', desc: 'Test comprehension after reading and earn reward points (Premium).' },
-      { emoji: '🚫', title: 'Ad-Free', desc: 'A focused, safe reading experience without disruptive ads (Premium).' },
-      { emoji: '🏆', title: 'Achievements', desc: 'Earn reading achievements — even faster on Premium.' },
-      { emoji: '🔒', title: 'Safe for Kids', desc: 'Children’s data is protected under Indonesia’s Personal Data Protection Law (UU PDP).' },
+      { emoji: '🎮', title: 'Interactive Games', desc: 'Games that challenge children’s decision making, problem solving and motor skills.' },
+      { emoji: '🧠', title: 'Learning Quizzes', desc: 'Test reading comprehension and earn reward points (Premium).' },
+      { emoji: '📈', title: 'Reading Milestones', desc: 'Parents can track their children’s reading progress.' },
+      { emoji: '🏆', title: 'Achievements', desc: 'Earn reading awards – even faster on Premium.' },
+      { emoji: '🔒', title: 'Safe for Kids', desc: 'Contents curated for children according to their age groups.' },
     ],
   },
   fun: {
     title: 'Fun ways to learn.',
-    subtitle: 'Boost skills with interactive stories, quizzes, achievements, and game points.',
-    bullets: ['Quality classic stories', 'Educational games & quizzes', 'Safe & kid-friendly', 'Ad-free on Premium'],
+    subtitle: 'Boost reading skills with favorite stories, quizzes, points, and achievements.',
+    bullets: ['Stories according to age', 'Learning quizzes', 'Educational games', 'Safe & kid-friendly'],
   },
   social: {
     headline: 'Parents love Jupilit!',
@@ -352,7 +353,6 @@ const EN: Content = {
         heading: 'Company',
         links: [
           { label: 'About Us', href: '/#features' },
-          { label: 'For Schools', href: '/#classroom' },
           { label: 'Login', href: '/login' },
         ],
       },
@@ -366,7 +366,7 @@ const EN: Content = {
     ],
     contactHeading: 'Contact Us',
     download: 'Download Jupilit',
-    rights: `© ${new Date().getFullYear()} ${COMPANY.legalName}. All rights reserved.`,
+    rights: 'All rights reserved.',
   },
   login: {
     title: 'Existing members, please log in here.',
