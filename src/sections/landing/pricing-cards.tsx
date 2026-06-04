@@ -16,7 +16,7 @@ import { RouterLink } from 'src/routes/components';
 import { BRAND } from 'src/layouts/landing/landing-theme';
 
 import { Reveal, RevealItem } from './components/motion';
-import { resolveLang, CHECKOUT_URL, getLandingContent } from './config';
+import { resolveLang, getLandingContent } from './config';
 
 import type { PlanTier } from './config';
 
@@ -154,10 +154,9 @@ export function PricingSection({ id, tone = 'light' }: PricingSectionProps) {
       <FeatureList features={plan.features} color={BRAND.pink} />
       <Box sx={{ flex: 1 }} />
 
+      {/* Checkout is not wired yet — the button stays gated by consent but
+          performs no navigation. Hook up the Midtrans payment flow here later. */}
       <Button
-        onClick={() => {
-          if (agreed) window.open(CHECKOUT_URL, '_blank', 'noopener');
-        }}
         disabled={!agreed}
         fullWidth
         size="large"

@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography';
 import { alpha, useTheme } from '@mui/material/styles';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
 
 import { RouterLink } from 'src/routes/components';
 
@@ -60,13 +59,29 @@ export function LandingHeader() {
     </Link>
   );
 
+  // Language toggle shown as a simple ID/EN pill (no translate glyph, which
+  // can read as a Chinese-language icon). Displays the current language.
   const langToggle = (
     <Button
       onClick={toggleLang}
       size="small"
-      variant="text"
-      startIcon={<TranslateRoundedIcon sx={{ fontSize: 18 }} />}
-      sx={{ color: scrolled ? 'text.primary' : 'inherit', minWidth: 0, px: 1 }}
+      variant="outlined"
+      aria-label="Ganti bahasa / Change language"
+      sx={{
+        minWidth: 46,
+        px: 1.2,
+        py: 0.4,
+        borderRadius: 999,
+        fontWeight: 800,
+        fontSize: 13,
+        letterSpacing: 0.5,
+        color: scrolled ? 'text.primary' : '#fff',
+        borderColor: scrolled ? 'divider' : alpha('#fff', 0.55),
+        '&:hover': {
+          borderColor: scrolled ? 'text.primary' : '#fff',
+          bgcolor: scrolled ? 'transparent' : alpha('#fff', 0.12),
+        },
+      }}
     >
       {lang === 'id' ? 'ID' : 'EN'}
     </Button>
@@ -107,7 +122,7 @@ export function LandingHeader() {
                 sx={{
                   color: 'inherit',
                   fontWeight: 700,
-                  fontSize: 15,
+                  fontSize: 18,
                   opacity: 0.9,
                   '&:hover': { opacity: 1 },
                 }}

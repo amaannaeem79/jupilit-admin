@@ -24,10 +24,10 @@ export const COMPANY = {
   termsUpdated: '1 Juli 2026',
 } as const;
 
-// Checkout: production uses the Midtrans payment gateway. Until that is wired
-// up, the "BELI / Buy" CTA points at the existing upgrade link. Swap this for
-// the Midtrans Snap/redirect URL when the integration is ready.
-export const CHECKOUT_URL = 'https://www.jdgid.com';
+// Checkout is intentionally NOT wired yet — the "BELI / Buy" CTA performs no
+// navigation for now. Production will use the Midtrans payment gateway on
+// jupilit.com; set this URL and re-enable navigation in pricing-cards.tsx then.
+export const CHECKOUT_URL = '';
 export const APP_STORE_URL = '#';
 export const PLAY_STORE_URL = '#';
 
@@ -164,18 +164,18 @@ const ID: Content = {
   features: {
     eyebrow: 'Aplikasi membaca favorit anak',
     title: 'Ribuan cerita klasik dunia, dengan satu klik',
-    subtitle: 'Dari aneka ragam cerita yang seru sampai gim yang asyik – semua ada di Jupilit.',
+    subtitle: 'Dari aneka ragam cerita yang seru sampai gim yang asyik – semua ada di Jupilit.',
     items: [
       { emoji: '📚', title: 'Cerita Klasik Pilihan', desc: 'Bacaan berkualitas untuk 3 kelompok usia: 7-9, 10-12 dan 13-15 tahun.' },
       { emoji: '🎮', title: 'Gim Interaktif', desc: 'Gim yang membina keterampilan kognitif dan motorik anak.' },
       { emoji: '🧠', title: 'Kuis Pembelajaran', desc: 'Uji pemahaman membaca dan kumpulkan poin sebagai hadiah (Premium).' },
-      { emoji: '📈', title: 'Pantauan Membaca', desc: 'Orang tua dapat memantau progres membaca anak.' },
+      { emoji: '📈', title: 'Pantauan Membaca', desc: 'Orang tua dapat memantau progres membaca anak dengan mudah.' },
       { emoji: '🏆', title: 'Pencapaian', desc: 'Raih aneka penghargaan atas pencapaian membaca – lebih cepat untuk Premium.' },
-      { emoji: '🔒', title: 'Aman untuk Anak', desc: 'Konten yang disesuaikan dengan kelompok usia anak.' },
+      { emoji: '🔒', title: 'Aman untuk Anak', desc: 'Konten cerita yang disesuaikan dengan kelompok usia anak.' },
     ],
   },
   fun: {
-    title: 'Cara seru untuk belajar.',
+    title: 'Cara seru untuk belajar',
     subtitle: 'Tingkatkan keterampilan membaca anak dengan cerita favorit, kuis, poin dan penghargaan.',
     bullets: ['Cerita sesuai umur', 'Kuis pembelajaran', 'Gim interaktif', 'Aman bagi anak'],
   },
@@ -223,7 +223,7 @@ const ID: Content = {
     ],
     contactHeading: 'Hubungi Kami',
     download: 'Unduh Jupilit',
-    rights: 'Hak cipta dilindungi. All rights reserved.',
+    rights: `© ${new Date().getFullYear()} ${COMPANY.legalName}. All rights reserved.`,
   },
   login: {
     title: 'Anggota terdaftar, silakan masuk di sini.',
@@ -247,7 +247,7 @@ const EN: Content = {
     subtitle: "Turn passive screen time into your child's reading adventure — anytime, anywhere.",
     ctaPrimary: 'Get Premium',
     ctaSecondary: 'See Plans',
-    phone: { greeting: 'Hi, Kawan! 👋', sub: 'Let’s keep reading', agePrefix: 'Age' },
+    phone: { greeting: 'Hi, Friend! 👋', sub: 'Let’s keep reading', agePrefix: 'Age' },
   },
   pricing: {
     eyebrow: 'Choose a plan',
@@ -307,18 +307,18 @@ const EN: Content = {
   features: {
     eyebrow: 'Children’s Favorite Reading App',
     title: 'Thousands of world-classic stories, in one click',
-    subtitle: 'From thousands of exciting stories to games – it’s all in Jupilit.',
+    subtitle: 'From thousands of exciting stories to games – it’s all in Jupilit.',
     items: [
       { emoji: '📚', title: 'Curated Classic Stories', desc: 'Quality reading for 3 age groups: 7–9, 10–12, and 13–15.' },
       { emoji: '🎮', title: 'Interactive Games', desc: 'Games that challenge children’s decision making, problem solving and motor skills.' },
       { emoji: '🧠', title: 'Learning Quizzes', desc: 'Test reading comprehension and earn reward points (Premium).' },
-      { emoji: '📈', title: 'Reading Milestones', desc: 'Parents can track their children’s reading progress.' },
+      { emoji: '📈', title: 'Reading Milestones', desc: 'Parents can easily track their children’s reading progress anytime.' },
       { emoji: '🏆', title: 'Achievements', desc: 'Earn reading awards – even faster on Premium.' },
-      { emoji: '🔒', title: 'Safe for Kids', desc: 'Contents curated for children according to their age groups.' },
+      { emoji: '🔒', title: 'Safe for Kids', desc: 'Story content carefully curated for children according to their age groups.' },
     ],
   },
   fun: {
-    title: 'Fun ways to learn.',
+    title: 'Fun ways to learn',
     subtitle: 'Boost reading skills with favorite stories, quizzes, points, and achievements.',
     bullets: ['Stories according to age', 'Learning quizzes', 'Educational games', 'Safe & kid-friendly'],
   },
@@ -366,7 +366,7 @@ const EN: Content = {
     ],
     contactHeading: 'Contact Us',
     download: 'Download Jupilit',
-    rights: 'All rights reserved.',
+    rights: `© ${new Date().getFullYear()} ${COMPANY.legalName}. All rights reserved.`,
   },
   login: {
     title: 'Existing members, please log in here.',
