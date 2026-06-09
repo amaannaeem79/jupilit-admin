@@ -21,6 +21,8 @@ import {
 
 import { Iconify } from 'src/components/iconify';
 
+import { StoryQuizBulkDialog } from './story-quiz-bulk-dialog';
+
 interface StoryQuizManagerProps {
   quizzes: StoryQuiz[];
   onChange: (quizzes: StoryQuiz[]) => void;
@@ -28,6 +30,11 @@ interface StoryQuizManagerProps {
 
 export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+
+  const handleBulkImport = (newQuizzes: StoryQuiz[]) => {
+    onChange([...quizzes, ...newQuizzes]);
+  };
 
   const handleAddQuiz = () => {
     const newQuiz: StoryQuiz = {
@@ -81,14 +88,25 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
             Add multiple-choice questions for premium stories
           </Typography>
         </Box>
-        <Button
-          variant="outlined"
-          startIcon={<Iconify icon="mingcute:add-line" />}
-          onClick={handleAddQuiz}
-          size="small"
-        >
-          Add Question
-        </Button>
+        <Stack direction="row" spacing={1}>
+          <Button
+            variant="outlined"
+            color="primary"
+            startIcon={<Iconify icon="solar:documents-bold" />}
+            onClick={() => setBulkOpen(true)}
+            size="small"
+          >
+            Add in Bulk
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={handleAddQuiz}
+            size="small"
+          >
+            Add Question
+          </Button>
+        </Stack>
       </Box>
 
       {quizzes.length === 0 ? (
@@ -262,6 +280,13 @@ export function StoryQuizManager({ quizzes, onChange }: StoryQuizManagerProps) {
           ))}
         </Stack>
       )}
+
+      <StoryQuizBulkDialog
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        existingCount={quizzes.length}
+        onImport={handleBulkImport}
+      />
     </Box>
   );
 }
