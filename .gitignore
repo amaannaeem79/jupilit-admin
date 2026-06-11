@@ -11,9 +11,9 @@ build/
 dist/
 
 # Environment variables
-.env.development.local
-.env.test.local
-.env.production.local
+.env.staging
+.env.production
+.env
 
 # Logs
 npm-debug.log*
