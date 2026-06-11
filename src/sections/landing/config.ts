@@ -24,9 +24,9 @@ export const COMPANY = {
   termsUpdated: '1 Juli 2026',
 } as const;
 
-// Checkout is intentionally NOT wired yet — the "BELI / Buy" CTA performs no
-// navigation for now. Production will use the Midtrans payment gateway on
-// jupilit.com; set this URL and re-enable navigation in pricing-cards.tsx then.
+// Checkout now uses the Midtrans Snap popup (see checkout-dialog.tsx / midtrans.ts),
+// driven by VITE_MIDTRANS_CLIENT_KEY. CHECKOUT_URL is retained only as a fallback
+// hosted-checkout link and is unused while Snap is configured.
 export const CHECKOUT_URL = '';
 export const APP_STORE_URL = '#';
 export const PLAY_STORE_URL = '#';
@@ -68,6 +68,22 @@ type Content = {
     termsLabel: string;
     privacyLabel: string;
     note: string;
+    checkout: {
+      title: string;
+      subtitle: string;
+      emailLabel: string;
+      nameLabel: string;
+      submit: string;
+      processing: string;
+      invalidEmail: string;
+      successTitle: string;
+      successBody: string;
+      pendingTitle: string;
+      pendingBody: string;
+      errorTitle: string;
+      errorBody: string;
+      close: string;
+    };
   };
   didYouKnow: { title: string; body: string };
   potential: { title: string; subtitle: string; stats: { value: string; label: string }[] };
@@ -145,6 +161,24 @@ const ID: Content = {
     termsLabel: 'Syarat & Ketentuan',
     privacyLabel: 'Kebijakan Privasi',
     note: 'Pembayaran dapat dilakukan dengan aman melalui bank transfer dan dompet digital.',
+    checkout: {
+      title: 'Berlangganan Premium',
+      subtitle: 'Masukkan email Anda untuk melanjutkan pembayaran yang aman.',
+      emailLabel: 'Alamat email',
+      nameLabel: 'Nama (opsional)',
+      submit: 'Lanjut ke Pembayaran',
+      processing: 'Memproses…',
+      invalidEmail: 'Silakan masukkan alamat email yang valid.',
+      successTitle: 'Pembayaran Berhasil! 🎉',
+      successBody:
+        'Terima kasih! Pembayaran Anda telah kami terima. Akun Jupilit dengan email tersebut akan aktif sebagai Premium.',
+      pendingTitle: 'Menunggu Pembayaran',
+      pendingBody:
+        'Pembayaran Anda sedang diproses. Status akan diperbarui setelah pembayaran selesai.',
+      errorTitle: 'Pembayaran Gagal',
+      errorBody: 'Terjadi kendala saat memproses pembayaran. Silakan coba lagi.',
+      close: 'Tutup',
+    },
   },
   didYouKnow: {
     title: 'Tahukah kamu?',
@@ -288,6 +322,24 @@ const EN: Content = {
     termsLabel: 'Terms & Conditions',
     privacyLabel: 'Privacy Policy',
     note: 'Payments can be made securely via bank transfer and e-wallets.',
+    checkout: {
+      title: 'Get Premium',
+      subtitle: 'Enter your email to continue to secure payment.',
+      emailLabel: 'Email address',
+      nameLabel: 'Name (optional)',
+      submit: 'Continue to Payment',
+      processing: 'Processing…',
+      invalidEmail: 'Please enter a valid email address.',
+      successTitle: 'Payment Successful! 🎉',
+      successBody:
+        'Thank you! Your payment was received. The Jupilit account with that email will be activated as Premium.',
+      pendingTitle: 'Payment Pending',
+      pendingBody:
+        'Your payment is being processed. The status will update once it completes.',
+      errorTitle: 'Payment Failed',
+      errorBody: 'Something went wrong while processing your payment. Please try again.',
+      close: 'Close',
+    },
   },
   didYouKnow: {
     title: 'Did you know?',

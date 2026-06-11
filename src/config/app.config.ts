@@ -8,6 +8,13 @@ export const appConfig = {
     baseUrl: envConfig.API_BASE_URL,
     timeout: 30000,
   },
+  midtrans: {
+    clientKey: envConfig.MIDTRANS_CLIENT_KEY,
+    isProduction: envConfig.MIDTRANS_IS_PRODUCTION,
+    snapScriptUrl: envConfig.MIDTRANS_IS_PRODUCTION
+      ? "https://app.midtrans.com/snap/snap.js"
+      : "https://app.sandbox.midtrans.com/snap/snap.js",
+  },
   pagination: {
     defaultPageSize: 10,
     pageSizeOptions: [10, 25, 50, 100],

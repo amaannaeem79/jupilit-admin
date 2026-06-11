@@ -15,6 +15,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { BRAND } from 'src/layouts/landing/landing-theme';
 
+import { CheckoutDialog } from './checkout-dialog';
 import { Reveal, RevealItem } from './components/motion';
 import { resolveLang, getLandingContent } from './config';
 
@@ -67,6 +68,7 @@ export function PricingSection({ id, tone = 'light' }: PricingSectionProps) {
   const isBrand = tone === 'brand';
 
   const [agreed, setAgreed] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const renderFree = (plan: PlanTier) => (
     <RevealItem
@@ -154,10 +156,10 @@ export function PricingSection({ id, tone = 'light' }: PricingSectionProps) {
       <FeatureList features={plan.features} color={BRAND.pink} />
       <Box sx={{ flex: 1 }} />
 
-      {/* Checkout is not wired yet — the button stays gated by consent but
-          performs no navigation. Hook up the Midtrans payment flow here later. */}
+      {/* Opens the Midtrans Snap checkout, gated behind parental consent. */}
       <Button
         disabled={!agreed}
+        onClick={() => setCheckoutOpen(true)}
         fullWidth
         size="large"
         variant="contained"
@@ -243,6 +245,13 @@ export function PricingSection({ id, tone = 'light' }: PricingSectionProps) {
           </Typography>
         </Reveal>
       </Container>
+
+      <CheckoutDialog
+        open={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        priceLabel={p.premium.priceLabel}
+        period={p.premium.period}
+      />
     </Box>
   );
 }
